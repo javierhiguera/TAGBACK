@@ -1,720 +1,306 @@
-document.addEventListener("DOMContentLoaded", () => {
-    "use strict";
-
-    const $ = (selector, root = document) => root.querySelector(selector);
-    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const canvas = $("#neural-canvas");
-
-    if (canvas) {
-        const gl = canvas.getContext("webgl", {
-            alpha: true,
-            antialias: true
-        }) || canvas.getContext("experimental-webgl", {
-            alpha: true,
-            antialias: true
-        });
-
-        if (gl) {
-            const vertexSource = `
-                attribute vec2 a_position;
-                varying vec2 vUv;
-
-                void main() {
-                    vUv = 0.5 * (a_position + 1.0);
-                    gl_Position = vec4(a_position, 0.0, 1.0);
-                }
-            `;
-
-            const fragmentSource = `
-                precision mediump float;
-
-                varying vec2 vUv;
-
-                uniform float u_time;
-                uniform float u_ratio;
-                uniform vec2 u_pointer_position;
-                uniform vec3 u_color;
-                uniform float u_speed;
-
-                vec2 rotate(vec2 uv, float angle) {
-                    return mat2(
-                        cos(angle),
-                        sin(angle),
-                        -sin(angle),
-                        cos(angle)
-                    ) * uv;
-                }
-
-                float neuro_shape(vec2 uv, float time, float pointer) {
-                    vec2 sine_acc = vec2(0.0);
-                    vec2 result = vec2(0.0);
-                    float scale = 8.0;
-
-                    for (int i = 0; i < 15; i++) {
-                        uv = rotate(uv, 1.0);
-                        sine_acc = rotate(sine_acc, 1.0);
-
-                        vec2 layer = uv * scale + float(i) + sine_acc - time;
-
-                        sine_acc += sin(layer) + 2.4 * pointer;
-                        result += (0.5 + 0.5 * cos(layer)) / scale;
-
-                        scale *= 1.2;
-                    }
-
-                    return result.x + result.y;
-                }
-
-                void main() {
-                    vec2 uv = 0.5 * vUv;
-                    uv.x *= u_ratio;
-
-                    vec2 pointer = vUv - u_pointer_position;
-                    pointer.x *= u_ratio;
-
-                    float influence = 0.5 * pow(
-                        1.0 - clamp(length(pointer), 0.0, 1.0),
-                        2.0
-                    );
-
-                    float time = u_speed * u_time;
-                    float noise = neuro_shape(uv, time, influence);
-
-                    noise = 1.2 * pow(noise, 3.0);
-                    noise += pow(noise, 10.0);
-                    noise = max(0.0, noise - 0.5);
-                    noise *= 1.0 - length(vUv - 0.5);
-
-                    gl_FragColor = vec4(u_color * noise, noise);
-                }
-            `;
-
-            const compileShader = (source, type) => {
-                const shader = gl.createShader(type);
-
-                if (!shader) return null;
-
-                gl.shaderSource(shader, source);
-                gl.compileShader(shader);
-
-                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-                    console.error(gl.getShaderInfoLog(shader));
-                    gl.deleteShader(shader);
-                    return null;
-                }
-
-                return shader;
-            };
-
-            const vertexShader = compileShader(vertexSource, gl.VERTEX_SHADER);
-            const fragmentShader = compileShader(fragmentSource, gl.FRAGMENT_SHADER);
-
-            if (vertexShader && fragmentShader) {
-                const program = gl.createProgram();
-
-                if (program) {
-                    gl.attachShader(program, vertexShader);
-                    gl.attachShader(program, fragmentShader);
-                    gl.linkProgram(program);
-
-                    if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
-                        gl.useProgram(program);
-
-                        const positionLocation = gl.getAttribLocation(program, "a_position");
-                        const buffer = gl.createBuffer();
-
-                        if (buffer && positionLocation !== -1) {
-                            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-
-                            gl.bufferData(
-                                gl.ARRAY_BUFFER,
-                                new Float32Array([
-                                    -1, -1,
-                                    1, -1,
-                                    -1, 1,
-                                    1, 1
-                                ]),
-                                gl.STATIC_DRAW
-                            );
-
-                            gl.enableVertexAttribArray(positionLocation);
-                            gl.vertexAttribPointer(
-                                positionLocation,
-                                2,
-                                gl.FLOAT,
-                                false,
-                                0,
-                                0
-                            );
-
-                            const uniform = (name) => gl.getUniformLocation(program, name);
-
-                            const timeLocation = uniform("u_time");
-                            const ratioLocation = uniform("u_ratio");
-                            const pointerLocation = uniform("u_pointer_position");
-                            const colorLocation = uniform("u_color");
-                            const speedLocation = uniform("u_speed");
-
-                            gl.uniform3f(
-                                colorLocation,
-                                139 / 255,
-                                163 / 255,
-                                199 / 255
-                            );
-
-                            gl.uniform1f(speedLocation, 0.001);
-
-                            const pointer = {
-                                x: 0.5,
-                                y: 0.5,
-                                targetX: 0.5,
-                                targetY: 0.5
-                            };
-
-                            let frameId = 0;
-                            let lastWidth = 0;
-                            let lastHeight = 0;
-                            let isVisible = !document.hidden;
-
-                            const draw = (time) => {
-                                pointer.x += (pointer.targetX - pointer.x) * 0.12;
-                                pointer.y += (pointer.targetY - pointer.y) * 0.12;
-
-                                gl.uniform1f(
-                                    timeLocation,
-                                    reducedMotion ? 0 : time
-                                );
-
-                                gl.uniform2f(
-                                    pointerLocation,
-                                    pointer.x,
-                                    1 - pointer.y
-                                );
-
-                                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-                            };
-
-                            const animate = (time) => {
-                                if (!isVisible || reducedMotion) return;
-
-                                draw(time);
-
-                                frameId = window.requestAnimationFrame(animate);
-                            };
-
-                            const startAnimation = () => {
-                                if (reducedMotion || !isVisible || frameId) return;
-
-                                frameId = window.requestAnimationFrame(animate);
-                            };
-
-                            const stopAnimation = () => {
-                                if (!frameId) return;
-
-                                window.cancelAnimationFrame(frameId);
-                                frameId = 0;
-                            };
-
-                            const resizeCanvas = () => {
-                                const rect = canvas.getBoundingClientRect();
-                                const ratio = Math.min(window.devicePixelRatio || 1, 2);
-
-                                const width = Math.max(1, Math.round(rect.width * ratio));
-                                const height = Math.max(1, Math.round(rect.height * ratio));
-
-                                if (width === lastWidth && height === lastHeight) return;
-
-                                lastWidth = width;
-                                lastHeight = height;
-
-                                canvas.width = width;
-                                canvas.height = height;
-
-                                gl.viewport(0, 0, width, height);
-                                gl.uniform1f(ratioLocation, width / height);
-
-                                draw(performance.now());
-                            };
-
-                            const updatePointer = (event) => {
-                                const rect = canvas.getBoundingClientRect();
-
-                                if (!rect.width || !rect.height) return;
-
-                                pointer.targetX = Math.min(
-                                    1,
-                                    Math.max(0, (event.clientX - rect.left) / rect.width)
-                                );
-
-                                pointer.targetY = Math.min(
-                                    1,
-                                    Math.max(0, (event.clientY - rect.top) / rect.height)
-                                );
-                            };
-
-                            canvas.addEventListener(
-                                "pointermove",
-                                updatePointer,
-                                { passive: true }
-                            );
-
-                            if ("ResizeObserver" in window) {
-                                const observer = new ResizeObserver(resizeCanvas);
-                                observer.observe(canvas);
-                            } else {
-                                window.addEventListener(
-                                    "resize",
-                                    resizeCanvas,
-                                    { passive: true }
-                                );
-                            }
-
-                            document.addEventListener("visibilitychange", () => {
-                                isVisible = !document.hidden;
-
-                                if (isVisible) {
-                                    resizeCanvas();
-                                    startAnimation();
-                                } else {
-                                    stopAnimation();
-                                }
-                            });
-
-                            resizeCanvas();
-                            startAnimation();
-                        }
-                    } else {
-                        console.error(gl.getProgramInfoLog(program));
-                    }
-
-                    gl.deleteShader(vertexShader);
-                    gl.deleteShader(fragmentShader);
-                }
-            }
-        }
+(function () {
+  'use strict';
+  window.__tagback = true;
+
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  var wordIndex = 0;
+  function split(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+      if (child.nodeType === 1) return split(child);
+      if (child.nodeType !== 3) return;
+      var frag = document.createDocumentFragment();
+      child.textContent.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(' '));
+        var w = document.createElement('span');
+        var inner = document.createElement('span');
+        w.className = 'w';
+        inner.textContent = part;
+        inner.style.setProperty('--i', wordIndex++);
+        w.appendChild(inner);
+        frag.appendChild(w);
+      });
+      node.replaceChild(frag, child);
+    });
+  }
+  $$('[data-split]').forEach(function (el) { wordIndex = 0; split(el); });
+
+  function countUp(el) {
+    var end = Number(el.dataset.count), start = null;
+    if (reduce) return;
+    requestAnimationFrame(function tick(t) {
+      if (start === null) start = t;
+      var p = clamp((t - start) / 1400, 0, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4))).toLocaleString('es-AR');
+      if (p < 1) requestAnimationFrame(tick);
+    });
+  }
+
+  function startReveals() {
+    var targets = $$('[data-split], [data-reveal], [data-curtain], #footerBig');
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(function (el) { el.classList.add('is-in'); });
+      $$('.benefit').forEach(function (el) { el.classList.add('is-lit'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        $$('[data-count]', e.target).forEach(countUp);
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.12 });
+    targets.forEach(function (el) { io.observe(el); });
+
+    var lit = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target.classList.toggle('is-lit', e.isIntersecting || e.boundingClientRect.top < 0);
+      });
+    }, { rootMargin: '0px 0px -25% 0px' });
+    $$('.benefit').forEach(function (el) { lit.observe(el); });
+  }
+
+  var intro = $('#intro');
+  var introDone = false;
+  function endIntro() {
+    if (introDone) return;
+    introDone = true;
+    intro.classList.add('is-done');
+    document.body.classList.remove('is-locked');
+    setTimeout(startReveals, reduce ? 0 : 300);
+    setTimeout(function () { intro.remove(); }, 900);
+  }
+  var seen = null;
+  try { seen = sessionStorage.getItem('tb-intro'); } catch (e) {}
+  if (reduce || seen || location.hash) {
+    introDone = true;
+    intro.remove();
+    startReveals();
+  } else {
+    try { sessionStorage.setItem('tb-intro', '1'); } catch (e) {}
+    document.body.classList.add('is-locked');
+    setTimeout(endIntro, 3800);
+    intro.addEventListener('click', endIntro);
+    document.addEventListener('keydown', endIntro, { once: true });
+  }
+
+  var header = $('#header'), nav = $('#nav'), burger = $('#burger');
+  function menu(open) {
+    nav.classList.toggle('is-open', open);
+    header.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    document.body.classList.toggle('is-locked', open);
+  }
+  burger.addEventListener('click', function () { menu(!nav.classList.contains('is-open')); });
+  $$('a', nav).forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) { menu(false); burger.focus(); }
+  });
+
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        $$('a', nav).forEach(function (a) { a.classList.toggle('is-active', a.hash === '#' + e.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    $$('main section[id]').forEach(function (s) { spy.observe(s); });
+  }
+
+  var progress = $('#progress');
+  var processEl = $('#proceso'), track = $('#processTrack');
+  var sols = $$('.sol');
+  var distance = 0, lastY = window.scrollY;
+
+  function layout() {
+    var horizontal = !reduce && window.innerWidth > 900 && window.innerHeight > 620;
+    processEl.classList.toggle('is-horizontal', horizontal);
+    processEl.style.height = '';
+    track.style.transform = '';
+    distance = 0;
+    if (horizontal) {
+      distance = Math.max(0, track.scrollWidth - window.innerWidth);
+      processEl.style.height = (window.innerHeight + distance) + 'px';
+    }
+    onScroll();
+  }
+
+  function onScroll() {
+    var y = window.scrollY, vh = window.innerHeight;
+    var max = document.documentElement.scrollHeight - vh;
+    progress.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
+    header.classList.toggle('is-scrolled', y > 20);
+    header.classList.toggle('is-hidden', y > lastY && y > 300);
+    lastY = y;
+    if (reduce) return;
+
+    if (distance) {
+      var p = clamp(-processEl.getBoundingClientRect().top / distance, 0, 1);
+      track.style.transform = 'translate3d(' + (-p * distance) + 'px,0,0)';
     }
 
-    const cookieKey = "tagback-cookies-accepted";
-    const cookieBanner = $("#cookie-banner");
-
-    if (cookieBanner) {
-        let cookieChoice = null;
-
-        try {
-            cookieChoice = localStorage.getItem(cookieKey);
-        } catch (_) {}
-
-        const closeCookieBanner = (value) => {
-            try {
-                localStorage.setItem(cookieKey, value);
-            } catch (_) {}
-
-            cookieBanner.classList.remove("is-visible");
-
-            window.setTimeout(() => {
-                cookieBanner.remove();
-            }, 450);
-        };
-
-        if (cookieChoice === "0" || cookieChoice === "1") {
-            cookieBanner.remove();
-        } else {
-            window.setTimeout(() => {
-                if (cookieBanner.isConnected) {
-                    cookieBanner.classList.add("is-visible");
-                }
-            }, 1200);
-        }
-
-        const acceptButton = $("[data-cookie-accept]", cookieBanner);
-        const rejectButton = $("[data-cookie-reject]", cookieBanner);
-
-        if (acceptButton) {
-            acceptButton.addEventListener("click", () => {
-                closeCookieBanner("1");
-            });
-        }
-
-        if (rejectButton) {
-            rejectButton.addEventListener("click", () => {
-                closeCookieBanner("0");
-            });
-        }
-    }
-
-    const menuToggle = $(".menu-toggle");
-    const mainNav = $(".main-nav");
-    const header = $(".site-header");
-
-    if (menuToggle && mainNav && header) {
-        const closeMenu = () => {
-            header.classList.remove("menu-open");
-            document.body.classList.remove("menu-open");
-            mainNav.classList.remove("is-open");
-            menuToggle.classList.remove("active");
-
-            menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.setAttribute("aria-label", "Abrir menú");
-        };
-
-        const openMenu = () => {
-            header.classList.add("menu-open");
-            document.body.classList.add("menu-open");
-            mainNav.classList.add("is-open");
-            menuToggle.classList.add("active");
-
-            menuToggle.setAttribute("aria-expanded", "true");
-            menuToggle.setAttribute("aria-label", "Cerrar menú");
-        };
-
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Abrir menú");
-
-        menuToggle.addEventListener("click", () => {
-            if (mainNav.classList.contains("is-open")) {
-                closeMenu();
-            } else {
-                openMenu();
-            }
-        });
-
-        $$("a", mainNav).forEach((link) => {
-            link.addEventListener("click", closeMenu);
-        });
-
-        document.addEventListener("click", (event) => {
-            if (
-                mainNav.classList.contains("is-open") &&
-                !header.contains(event.target)
-            ) {
-                closeMenu();
-            }
-        });
-
-        document.addEventListener("keydown", (event) => {
-            if (
-                event.key === "Escape" &&
-                mainNav.classList.contains("is-open")
-            ) {
-                closeMenu();
-                menuToggle.focus();
-            }
-        });
-
-        window.addEventListener("resize", () => {
-            if (window.innerWidth > 780) {
-                closeMenu();
-            }
-        }, { passive: true });
-    }
-
-    if (header) {
-        let ticking = false;
-
-        const updateHeader = () => {
-            header.classList.toggle("scrolled", window.scrollY > 20);
-            ticking = false;
-        };
-
-        window.addEventListener("scroll", () => {
-            if (ticking) return;
-
-            ticking = true;
-            window.requestAnimationFrame(updateHeader);
-        }, { passive: true });
-
-        updateHeader();
-    }
-
-    $$(".service-card").forEach((item) => {
-        const button = $(".service-card-header", item);
-
-        if (!button) return;
-
-        button.setAttribute(
-            "aria-expanded",
-            String(item.classList.contains("is-open"))
-        );
-
-        button.addEventListener("click", () => {
-            const shouldOpen = !item.classList.contains("is-open");
-            const group = item.parentElement;
-
-            if (group) {
-                $$(".service-card", group).forEach((sibling) => {
-                    sibling.classList.remove("is-open");
-
-                    const siblingButton = $(".service-card-header", sibling);
-
-                    if (siblingButton) {
-                        siblingButton.setAttribute("aria-expanded", "false");
-                    }
-                });
-            }
-
-            item.classList.toggle("is-open", shouldOpen);
-            button.setAttribute("aria-expanded", String(shouldOpen));
-        });
+    $$('.work__media').forEach(function (box) {
+      var r = box.getBoundingClientRect(), img = $('img', box);
+      if (!img || r.bottom < 0 || r.top > vh) return;
+      var k = (r.top + r.height / 2 - vh / 2) / vh;
+      img.style.transform = 'translate3d(0,' + clamp(k * -50, -r.height * 0.07, r.height * 0.07) + 'px,0)';
     });
 
-    const faqItems = $$(".faq-item");
-
-    faqItems.forEach((item) => {
-        if (item.tagName !== "DETAILS") return;
-
-        item.addEventListener("toggle", () => {
-            if (!item.open) return;
-
-            faqItems.forEach((other) => {
-                if (other !== item && other.tagName === "DETAILS") {
-                    other.open = false;
-                }
-            });
-        });
+    sols.forEach(function (card, i) {
+      var next = sols[i + 1];
+      if (!next || window.innerWidth <= 800) { card.style.transform = ''; return; }
+      var gap = next.getBoundingClientRect().top - card.getBoundingClientRect().top;
+      var covered = clamp(1 - gap / card.offsetHeight, 0, 1);
+      card.style.transform = 'scale(' + (1 - covered * 0.05) + ')';
     });
+  }
 
-    const hiddenSelectedPlan = $("#selected-plan");
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', layout);
+  window.addEventListener('load', layout);
+  if (document.fonts) document.fonts.ready.then(layout);
+  layout();
 
-    const choosePlan = (value) => {
-        if (!value) return false;
-
-        if (hiddenSelectedPlan) {
-            hiddenSelectedPlan.value = value;
-        }
-
-        const field = hiddenSelectedPlan ? hiddenSelectedPlan.closest(".quote-form") : null;
-
-        if (field) {
-            const messageField = $("#quote-message", field);
-
-            if (messageField && !messageField.value.trim()) {
-                const readable = value.replace(/-/g, " ");
-                messageField.value = `Me interesa el plan ${readable}.`;
-            }
-        }
-
-        return true;
-    };
-
-    $$("[data-select-plan]").forEach((link) => {
-        link.addEventListener("click", () => {
-            const plan = link.getAttribute("data-select-plan");
-
-            if (!plan) return;
-
-            try {
-                sessionStorage.setItem("tagback-selected-plan", plan);
-            } catch (_) {}
-
-            choosePlan(plan);
-        });
+  var VIEWS = [
+    { text: 'Una propuesta concreta y una acción clara: consultar, pedir un presupuesto o reservar.',
+      b: [[5,5,90,7,'','Tu marca'],[5,17,56,34,'l','Tu propuesta'],[65,17,30,34,'s','Imagen'],[5,55,28,8,'o','Consultar'],[5,69,28,25,'','Beneficio'],[36,69,28,25,'','Beneficio'],[67,69,28,25,'','Beneficio'],[36,55,28,8,'','Reservar']] },
+    { text: 'Catálogo, fichas de producto y flujo de compra según el alcance definido.',
+      b: [[5,5,66,7,'','Tu tienda'],[5,17,28,36,'l','Producto'],[36,17,28,36,'l','Producto'],[67,17,28,36,'l','Producto'],[5,57,28,37,'l','Producto'],[36,57,28,37,'l','Producto'],[67,57,28,37,'s','Ficha'],[75,5,20,7,'o','Carrito']] },
+    { text: 'Menú por categorías, carrito, pedido por WhatsApp y panel para administrarlos.',
+      b: [[29,4,42,9,'','Tu menú'],[29,16,13,7,'s','Pizzas'],[43,16,13,7,'','Combos'],[57,16,14,7,'','Bebidas'],[29,26,42,17,'l','Plato'],[29,45,42,17,'l','Plato'],[29,64,42,17,'l','Plato'],[29,84,42,12,'o','Pedir por WhatsApp']] },
+    { text: 'Usuarios, paneles, operaciones y datos, con acceso mediante enlace.',
+      b: [[5,5,22,89,'','Menú'],[31,5,64,11,'l','Hola, usuario'],[31,20,31,24,'s','Usuarios'],[64,20,31,24,'','Permisos'],[31,48,64,31,'','Operaciones'],[31,83,31,11,'o','Guardar'],[64,83,31,11,'','Cancelar'],[8,81,16,9,'l','Perfil']] },
+    { text: 'Clientes, productos, pedidos, turnos e inventario en un entorno privado.',
+      b: [[5,5,90,9,'','Panel de gestión'],[5,18,21,22,'l','Clientes'],[28,18,21,22,'l','Pedidos'],[51,18,21,22,'l','Turnos'],[74,18,21,22,'o','Inventario'],[5,44,90,15,'','Registro'],[5,61,90,15,'','Registro'],[5,78,90,16,'s','Seguimiento']] }
+  ];
+  var blocks = $$('#screen b'), tabs = $$('[data-view]'), current = 0, auto = null;
+  function show(n) {
+    current = n;
+    VIEWS[n].b.forEach(function (v, i) {
+      var el = blocks[i];
+      el.style.left = v[0] + '%'; el.style.top = v[1] + '%';
+      el.style.width = v[2] + '%'; el.style.height = v[3] + '%';
+      el.className = v[4];
+      el.textContent = v[5];
     });
+    tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === n); });
+    $('#morphText').textContent = VIEWS[n].text;
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      clearInterval(auto);
+      auto = 'off';
+      $('#morphText').setAttribute('aria-live', 'polite');
+      show(Number(t.dataset.view));
+    });
+  });
+  $('#morphText').setAttribute('aria-live', 'off');
+  show(0);
+  if (!reduce && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      if (auto === 'off') return;
+      clearInterval(auto);
+      if (entries[0].isIntersecting) auto = setInterval(function () { show((current + 1) % VIEWS.length); }, 3200);
+    }, { threshold: 0.3 }).observe($('#morph'));
+  }
 
-    const applyPlanFromLocation = () => {
-        let selected = "";
+  $$('.work__media img').forEach(function (img) {
+    var hide = function () { img.style.display = 'none'; };
+    img.addEventListener('error', hide);
+    if (img.complete && !img.naturalWidth && img.getAttribute('loading') !== 'lazy') hide();
+  });
 
-        try {
-            selected = sessionStorage.getItem("tagback-selected-plan") || "";
-        } catch (_) {}
+  $$('img[src$="tagback.svg"]').forEach(function (img) {
+    var hide = function () { img.style.display = 'none'; };
+    img.addEventListener('error', hide);
+    if (img.complete && !img.naturalWidth) hide();
+  });
 
-        const params = new URLSearchParams(window.location.search);
+  var form = $('#form'), status = $('#formStatus');
+  $$('[data-open]').forEach(function (card) {
+    card.addEventListener('click', function () {
+      var d = document.getElementById(card.dataset.open);
+      d.showModal();
+      d.scrollTop = 0;
+      document.body.classList.add('is-locked');
+    });
+  });
+  $$('.drawer').forEach(function (d) {
+    d.addEventListener('close', function () { document.body.classList.remove('is-locked'); });
+    d.addEventListener('click', function (e) {
+      if (e.target === d && e.clientX < d.getBoundingClientRect().left) d.close();
+    });
+    $('[data-close]', d).addEventListener('click', function () { d.close(); });
+  });
+  $$('[data-plan]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var msg = form.elements.mensaje;
+      if (!msg.value || /^Quiero consultar por el plan /.test(msg.value)) {
+        msg.value = 'Quiero consultar por el plan ' + button.dataset.plan + '. ';
+      }
+      button.closest('dialog').close();
+      document.body.classList.remove('is-locked');
+      setTimeout(function () {
+        $('#contacto').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+        form.elements.nombre.focus({ preventScroll: true });
+      }, 50);
+    });
+  });
 
-        selected = params.get("plan") || selected;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = new FormData(form);
+    var endpoint = form.dataset.endpoint;
 
-        if (selected && choosePlan(selected)) {
-            try {
-                sessionStorage.removeItem("tagback-selected-plan");
-            } catch (_) {}
-        }
-    };
-
-    applyPlanFromLocation();
-
-    const quoteForm = $(".quote-form");
-
-    if (quoteForm) {
-        const formSubmit = $(".quote-form-submit", quoteForm);
-        const submitButton = $('button[type="submit"]', quoteForm);
-        const defaultButtonText = submitButton ? submitButton.textContent : "";
-
-        const showFeedback = (type, message) => {
-            if (!formSubmit) return;
-
-            let feedback = $(".form-feedback", quoteForm);
-
-            if (!feedback) {
-                feedback = document.createElement("p");
-                feedback.className = "form-feedback";
-                formSubmit.appendChild(feedback);
-            }
-
-            feedback.className = `form-feedback form-feedback--${type}`;
-            feedback.textContent = message;
-            feedback.setAttribute("role", "status");
-            feedback.setAttribute("aria-live", "polite");
-        };
-
-        const clearFeedback = () => {
-            const feedback = $(".form-feedback", quoteForm);
-
-            if (feedback) {
-                feedback.remove();
-            }
-        };
-
-        const getFieldError = (field) => {
-            if (field.validity.valueMissing) {
-                return "Este campo es obligatorio.";
-            }
-
-            if (field.validity.typeMismatch && field.type === "email") {
-                return "Ingresá un correo electrónico válido.";
-            }
-
-            if (!field.checkValidity()) {
-                return "Revisá este dato.";
-            }
-
-            return "";
-        };
-
-        const setFieldError = (field, message) => {
-            const wrapper = field.closest(".form-field");
-
-            if (!wrapper) return;
-
-            let error = $(".form-field-error", wrapper);
-
-            if (!error) {
-                error = document.createElement("span");
-                error.className = "form-field-error";
-                wrapper.appendChild(error);
-            }
-
-            if (message) {
-                field.setAttribute("aria-invalid", "true");
-                error.textContent = message;
-                error.classList.add("is-visible");
-            } else {
-                field.removeAttribute("aria-invalid");
-                error.textContent = "";
-                error.classList.remove("is-visible");
-            }
-        };
-
-        const validateField = (field) => {
-            const message = getFieldError(field);
-
-            setFieldError(field, message);
-
-            return !message;
-        };
-
-        $$("input, textarea, select", quoteForm).forEach((field) => {
-            field.addEventListener("blur", () => {
-                validateField(field);
-            });
-
-            field.addEventListener("input", () => {
-                if (field.getAttribute("aria-invalid") === "true") {
-                    validateField(field);
-                }
-            });
-        });
-
-        quoteForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            clearFeedback();
-
-            const fields = $$("input, textarea, select", quoteForm);
-            let valid = true;
-
-            fields.forEach((field) => {
-                if (field.type === "hidden") return;
-
-                if (!validateField(field)) {
-                    valid = false;
-                }
-            });
-
-            if (!valid) {
-                const firstInvalid = $('[aria-invalid="true"]', quoteForm);
-
-                if (firstInvalid) {
-                    firstInvalid.focus();
-                }
-
-                return;
-            }
-
-            const action = quoteForm.getAttribute("action") || "";
-
-            if (!action || action === "#" || action.includes("TU_ID")) {
-                showFeedback(
-                    "info",
-                    "El formulario todavía no está configurado. Mientras tanto, escribinos a hola@tagback.com."
-                );
-
-                return;
-            }
-
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.setAttribute("aria-busy", "true");
-                submitButton.textContent = "Enviando...";
-            }
-
-            try {
-                const response = await fetch(action, {
-                    method: "POST",
-                    body: new FormData(quoteForm),
-                    headers: {
-                        Accept: "application/json"
-                    }
-                });
-
-                if (!response.ok) {
-                    throw new Error("No se pudo enviar el formulario.");
-                }
-
-                showFeedback(
-                    "success",
-                    "Tu consulta fue enviada correctamente."
-                );
-
-                quoteForm.reset();
-
-                if (hiddenSelectedPlan) {
-                    hiddenSelectedPlan.value = "";
-                }
-
-                $$('[aria-invalid="true"]', quoteForm).forEach((field) => {
-                    field.removeAttribute("aria-invalid");
-                });
-
-                $$(".form-field-error", quoteForm).forEach((error) => {
-                    error.textContent = "";
-                    error.classList.remove("is-visible");
-                });
-            } catch (_) {
-                showFeedback(
-                    "error",
-                    "No pudimos enviar tu consulta. Intentá nuevamente o escribinos a hola@tagback.com."
-                );
-            } finally {
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.removeAttribute("aria-busy");
-                    submitButton.textContent = defaultButtonText;
-                }
-            }
-        });
+    if (!endpoint) {
+      var body = 'Nombre: ' + data.get('nombre') + '\nCorreo: ' + data.get('email') +
+        '\nTeléfono: ' + data.get('telefono') + '\n\n' + data.get('mensaje');
+      location.href = 'mailto:' + form.dataset.email + '?subject=' +
+        encodeURIComponent('Consulta desde la web') + '&body=' + encodeURIComponent(body);
+      status.textContent = 'Se abrió tu programa de correo para completar el envío.';
+      return;
     }
 
-    $$("[data-current-year]").forEach((element) => {
-        element.textContent = new Date().getFullYear();
+    var button = $('button[type="submit"]', form);
+    button.disabled = true;
+    status.textContent = 'Enviando…';
+    fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        form.reset();
+        status.textContent = '¡Gracias! Recibimos tu consulta.';
+      })
+      .catch(function () {
+        status.textContent = 'No se pudo enviar. Escribinos a ' + form.dataset.email + '.';
+      })
+      .then(function () { button.disabled = false; });
+  });
+
+  function clock() {
+    try {
+      $('#clock').textContent = '· ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' });
+    } catch (e) {}
+  }
+  clock();
+  setInterval(clock, 30000);
+
+  var cookies = $('#cookies');
+  if (!store.get('tb-cookies')) setTimeout(function () { cookies.hidden = false; }, 3500);
+  $$('[data-cookie]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      store.set('tb-cookies', b.dataset.cookie);
+      cookies.hidden = true;
+      document.dispatchEvent(new CustomEvent('tb:cookies', { detail: b.dataset.cookie }));
     });
-});
+  });
+})();
