@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es-AR">
 <head>
@@ -17,17 +18,15 @@
   <meta property="og:description" content="Sitios web, tiendas online, aplicaciones web y soluciones digitales a medida en Florencio Varela.">
   <meta property="og:url" content="https://tagback.com.ar/">
   <meta property="og:image" content="https://tagback.com.ar/favicon/tagback.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="tagback — Estudio de diseño y desarrollo web">
-  <meta name="twitter:description" content="Sitios web, tiendas online, aplicaciones web y soluciones digitales a medida en Florencio Varela.">
-  <meta name="twitter:image" content="https://tagback.com.ar/favicon/tagback.png">
 
   <link rel="icon" href="favicon/tagback.png" type="image/png">
-
   <link rel="stylesheet" href="css/styles.css">
+
   <script>
     document.documentElement.classList.add('js');
-    setTimeout(function () { if (!window.__tagback) document.documentElement.classList.remove('js'); }, 3500);
+    setTimeout(function () {
+      if (!window.__tagback) document.documentElement.classList.remove('js');
+    }, 3500);
   </script>
 </head>
 <body>
@@ -52,6 +51,7 @@
     <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 9h6v6H9z"/></symbol>
     <symbol id="i-grow" viewBox="0 0 24 24"><path d="M3 20h18M4 16l5-5 4 3 7-8M15 6h5v5"/></symbol>
   </svg>
+
   <a class="skip" href="#main">Saltar al contenido principal</a>
 
   <div class="intro" id="intro" aria-hidden="true">
@@ -62,12 +62,15 @@
   </div>
 
   <div class="progress" id="progress"></div>
+
   <header class="header" id="header">
     <a class="brand" href="#main">
       <img src="assets/logo/tagback.svg" alt="" width="30" height="30">
       <span>tagback</span>
     </a>
+
     <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+
     <nav class="nav" id="nav" aria-label="Principal">
       <a href="#servicios">Servicios</a>
       <a href="#soluciones">Soluciones</a>
@@ -81,24 +84,24 @@
   </header>
 
   <main id="main">
-
     <section class="hero">
       <div class="wrap hero__grid">
         <div class="hero__content">
-        <h1 class="hero__title" data-split>Hay otra forma de mostrar <em>lo que hacés.</em></h1>
-        <p class="hero__text" data-reveal>Diseñamos y desarrollamos sitios web profesionales en Florencio Varela, adaptados a cada proyecto. Desde landing pages y sitios institucionales hasta tiendas online y aplicaciones web, creamos soluciones digitales para que tu marca tenga su lugar en internet.</p>
-        <div class="hero__actions" data-reveal>
-          <a class="btn btn--solid" href="#soluciones">Conocer soluciones</a>
-          <a class="btn" href="#contacto">Iniciar consulta</a>
+          <h1 class="hero__title" data-split>Hay otra forma de mostrar <em>lo que hacés.</em></h1>
+          <p class="hero__text" data-reveal>Diseñamos y desarrollamos sitios web profesionales en Florencio Varela, adaptados a cada proyecto. Desde landing pages y sitios institucionales hasta tiendas online y aplicaciones web, creamos soluciones digitales para que tu marca tenga su lugar en internet.</p>
+          <div class="hero__actions" data-reveal>
+            <a class="btn btn--solid" href="#soluciones">Conocer soluciones</a>
+            <a class="btn" href="#contacto">Iniciar consulta</a>
+          </div>
         </div>
-        </div>
+
         <div class="shots" id="shots" aria-hidden="true">
           <figure class="shot shot--web" data-depth="14">
             <div class="shot__bar"><i></i><i></i><i></i><span>nivelpulidos.com</span></div>
-            <div class="shot__view" data-label="Nivel Pulidos"><img src="assets/img/nivelpulidos.jpg" alt=""></div>
+            <div class="shot__view" data-label="Nivel Pulidos"><img src="assets/images/nivelpulidos.jpeg" alt=""></div>
           </figure>
           <figure class="shot shot--phone" data-depth="-22">
-            <div class="shot__view" data-label="Migaja"><img src="assets/img/migaja.jpg" alt=""></div>
+            <div class="shot__view" data-label="Migaja"><img src="assets/images/migaja.jpeg" alt=""></div>
           </figure>
         </div>
       </div>
@@ -228,7 +231,7 @@
 
         <article class="work">
           <div class="work__media" data-curtain data-label="Nivel Pulidos">
-            <img src="assets/img/nivelpulidos.jpg" alt="Captura del sitio Nivel Pulidos" loading="lazy">
+            <img src="assets/images/nivelpulidos.jpeg" alt="Captura del sitio Nivel Pulidos" loading="lazy">
           </div>
           <div class="work__info" data-reveal>
             <span class="tag">NIVELPULIDOS.COM · 2025</span>
@@ -241,7 +244,7 @@
 
         <article class="work work--alt">
           <div class="work__media" data-curtain data-label="Migaja">
-            <img src="assets/img/migaja.jpg" alt="Captura de la aplicación Migaja" loading="lazy">
+            <img src="assets/images/migaja.jpeg" alt="Captura de la aplicación Migaja" loading="lazy">
           </div>
           <div class="work__info" data-reveal>
             <span class="tag">MIGAJA.COM · 2026</span>
@@ -277,27 +280,27 @@
             <span class="plan__more">Ver qué incluye</span>
           </button>
           <div class="plans__rest">
-          <button type="button" class="plan" data-open="plan-negocio" aria-haspopup="dialog" data-reveal>
-            <svg class="ico ico--big" aria-hidden="true"><use href="#i-cart"/></svg>
-            <span class="plan__name">Negocio digital</span>
-            <span class="plan__price">$<span data-count="500000">500.000</span> <small>ARS</small></span>
-            <span class="plan__desc">Para negocios que necesitan presentar y comercializar productos o servicios mediante herramientas digitales.</span>
-            <span class="plan__more">Ver qué incluye</span>
-          </button>
-          <button type="button" class="plan" data-open="plan-apps" aria-haspopup="dialog" data-reveal>
-            <svg class="ico ico--big" aria-hidden="true"><use href="#i-app"/></svg>
-            <span class="plan__name">Aplicaciones web</span>
-            <span class="plan__price">$<span data-count="650000">650.000</span> <small>ARS</small></span>
-            <span class="plan__desc">Para proyectos que necesitan funcionalidades e interacción más allá de un sitio web informativo: usuarios, paneles, operaciones y datos.</span>
-            <span class="plan__more">Ver qué incluye</span>
-          </button>
-          <button type="button" class="plan" data-open="plan-medida" aria-haspopup="dialog" data-reveal>
-            <svg class="ico ico--big" aria-hidden="true"><use href="#i-tools"/></svg>
-            <span class="plan__name">Desarrollo a medida</span>
-            <span class="plan__price"><small>Desde</small> $<span data-count="800000">800.000</span> <small>ARS</small></span>
-            <span class="plan__desc">Para proyectos que requieren una arquitectura, lógica de negocio o conjunto de funcionalidades que no encaja en una solución estándar.</span>
-            <span class="plan__more">Ver qué incluye</span>
-          </button>
+            <button type="button" class="plan" data-open="plan-negocio" aria-haspopup="dialog" data-reveal>
+              <svg class="ico ico--big" aria-hidden="true"><use href="#i-cart"/></svg>
+              <span class="plan__name">Negocio digital</span>
+              <span class="plan__price">$<span data-count="500000">500.000</span> <small>ARS</small></span>
+              <span class="plan__desc">Para negocios que necesitan presentar y comercializar productos o servicios mediante herramientas digitales.</span>
+              <span class="plan__more">Ver qué incluye</span>
+            </button>
+            <button type="button" class="plan" data-open="plan-apps" aria-haspopup="dialog" data-reveal>
+              <svg class="ico ico--big" aria-hidden="true"><use href="#i-app"/></svg>
+              <span class="plan__name">Aplicaciones web</span>
+              <span class="plan__price">$<span data-count="650000">650.000</span> <small>ARS</small></span>
+              <span class="plan__desc">Para proyectos que necesitan funcionalidades e interacción más allá de un sitio web informativo: usuarios, paneles, operaciones y datos.</span>
+              <span class="plan__more">Ver qué incluye</span>
+            </button>
+            <button type="button" class="plan" data-open="plan-medida" aria-haspopup="dialog" data-reveal>
+              <svg class="ico ico--big" aria-hidden="true"><use href="#i-tools"/></svg>
+              <span class="plan__name">Desarrollo a medida</span>
+              <span class="plan__price"><small>Desde</small> $<span data-count="800000">800.000</span> <small>ARS</small></span>
+              <span class="plan__desc">Para proyectos que requieren una arquitectura, lógica de negocio o conjunto de funcionalidades que no encaja en una solución estándar.</span>
+              <span class="plan__more">Ver qué incluye</span>
+            </button>
           </div>
         </div>
 
@@ -309,20 +312,21 @@
           <p class="drawer__note">Pago en pesos argentinos</p>
           <p>Para profesionales, emprendimientos y negocios que necesitan una presencia profesional en internet con una página clara y accesible.</p>
           <div class="drawer__body">
-                <h4>Para quién está pensado</h4><p>Para proyectos que necesitan una presencia profesional en internet: profesionales, emprendimientos y negocios que quieren presentar su actividad, sus servicios o su propuesta.</p>
-                <h4>Qué necesidad resuelve</h4><p>Contar con un espacio propio donde comunicar quién sos, qué ofrecés y cómo contactarte, con una estructura clara y adaptable.</p>
-                <h4>Qué incluye</h4>
-                <ul><li>Desarrollo de páginas web de presentación, sitios institucionales o landing pages, según el alcance definido.</li><li>Estructura, secciones y diseño adaptable a celulares, tablets y computadoras.</li><li>Formularios de contacto y enlaces a los canales indicados.</li><li>Publicación inicial y configuración técnica básica.</li><li>SEO inicial según el alcance.</li></ul>
-                <h4>Funcionalidades que puede incorporar</h4><p>Secciones informativas adicionales, formularios, integración de enlaces y funcionalidades puntuales que se definan en la propuesta.</p>
-                <h4>Qué recibís</h4><p>El sitio publicado, las páginas y secciones acordadas, el formulario configurado y la adaptación responsive contemplada en el alcance aprobado.</p>
-                <h4>Aspectos técnicos</h4><p>Desarrollo con estructura técnica y SEO inicial. La complejidad y las funcionalidades se detallan antes de comenzar.</p>
-                <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
-                <h4>Qué queda fuera del alcance</h4><p>El mantenimiento posterior a la entrega, las nuevas funcionalidades, el dominio, los servicios de terceros y los adicionales no detallados en la propuesta.</p>
-                <h4>Posibilidades de ampliación</h4><p>El sitio puede ampliarse con nuevas secciones o funcionalidades, según la arquitectura y las condiciones acordadas.</p>
-                <h4>Modalidad de pago</h4><p>50% al comenzar y 50% antes de la publicación. Pagos en pesos argentinos.</p>
+            <h4>Para quién está pensado</h4><p>Para proyectos que necesitan una presencia profesional en internet: profesionales, emprendimientos y negocios que quieren presentar su actividad, sus servicios o su propuesta.</p>
+            <h4>Qué necesidad resuelve</h4><p>Contar con un espacio propio donde comunicar quién sos, qué ofrecés y cómo contactarte, con una estructura clara y adaptable.</p>
+            <h4>Qué incluye</h4>
+            <ul><li>Desarrollo de páginas web de presentación, sitios institucionales o landing pages, según el alcance definido.</li><li>Estructura, secciones y diseño adaptable a celulares, tablets y computadoras.</li><li>Formularios de contacto y enlaces a los canales indicados.</li><li>Publicación inicial y configuración técnica básica.</li><li>SEO inicial según el alcance.</li></ul>
+            <h4>Funcionalidades que puede incorporar</h4><p>Secciones informativas adicionales, formularios, integración de enlaces y funcionalidades puntuales que se definan en la propuesta.</p>
+            <h4>Qué recibís</h4><p>El sitio publicado, las páginas y secciones acordadas, el formulario configurado y la adaptación responsive contemplada en el alcance aprobado.</p>
+            <h4>Aspectos técnicos</h4><p>Desarrollo con estructura técnica y SEO inicial. La complejidad y las funcionalidades se detallan antes de comenzar.</p>
+            <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
+            <h4>Qué queda fuera del alcance</h4><p>El mantenimiento posterior a la entrega, las nuevas funcionalidades, el dominio, los servicios de terceros y los adicionales no detallados en la propuesta.</p>
+            <h4>Posibilidades de ampliación</h4><p>El sitio puede ampliarse con nuevas secciones o funcionalidades, según la arquitectura y las condiciones acordadas.</p>
+            <h4>Modalidad de pago</h4><p>50% al comenzar y 50% antes de la publicación. Pagos en pesos argentinos.</p>
           </div>
           <button type="button" class="btn btn--solid" data-plan="Presencia web">Consultar por este plan</button>
         </dialog>
+
         <dialog class="drawer" id="plan-negocio" aria-labelledby="title-negocio">
           <button type="button" class="drawer__close" data-close>Cerrar</button>
           <svg class="ico ico--big" aria-hidden="true"><use href="#i-cart"/></svg>
@@ -331,20 +335,21 @@
           <p class="drawer__note">Pago en pesos argentinos</p>
           <p>Para negocios que necesitan presentar y comercializar productos o servicios mediante herramientas digitales.</p>
           <div class="drawer__body">
-                <h4>Para quién está pensado</h4><p>Para negocios que necesitan un sitio más completo, presentar un catálogo o incorporar una tienda online como canal de venta.</p>
-                <h4>Qué necesidad resuelve</h4><p>Presentar y comercializar productos o servicios mediante herramientas digitales, con un catálogo y funcionalidades comerciales.</p>
-                <h4>Qué incluye</h4>
-                <ul><li>Sitio web multipágina con estructura definida para el negocio.</li><li>Diseño responsive y navegación entre secciones.</li><li>Catálogo de productos o servicios, cuando corresponda.</li><li>Posibilidad de incorporar una tienda online con carrito y flujo de compra.</li><li>Gestión de contenidos y productos según la plataforma o desarrollo acordado.</li><li>SEO inicial y criterios técnicos de GEO.</li></ul>
-                <h4>Funcionalidades que puede incorporar</h4><p>Catálogos, tienda online, gestión de contenido y funcionalidades comerciales según el alcance. Las pasarelas, medios de pago e integraciones se detallan en la propuesta y no se garantizan si no están incluidas.</p>
-                <h4>Qué recibís</h4><p>El sitio publicado con las páginas, catálogo, funciones comerciales e integraciones expresamente incluidas en el alcance aprobado.</p>
-                <h4>Aspectos técnicos</h4><p>Se determina si el objetivo es presentar información y un catálogo o habilitar una experiencia de compra. Los medios de pago, la logística y las reglas comerciales se especifican en la propuesta.</p>
-                <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
-                <h4>Qué queda fuera del alcance</h4><p>Comisiones de proveedores, servicios de terceros, costos de medios de pago, logística, carga masiva de productos, licencias, dominio y mantenimiento posterior a la entrega, salvo que la propuesta lo indique.</p>
-                <h4>Posibilidades de ampliación</h4><p>El sitio puede ampliarse con nuevas secciones, productos, funcionalidades o integraciones, según la arquitectura y las condiciones acordadas.</p>
-                <h4>Modalidad de pago</h4><p>50% al comenzar y 50% antes de la publicación. Pagos en pesos argentinos.</p>
+            <h4>Para quién está pensado</h4><p>Para negocios que necesitan un sitio más completo, presentar un catálogo o incorporar una tienda online como canal de venta.</p>
+            <h4>Qué necesidad resuelve</h4><p>Presentar y comercializar productos o servicios mediante herramientas digitales, con un catálogo y funcionalidades comerciales.</p>
+            <h4>Qué incluye</h4>
+            <ul><li>Sitio web multipágina con estructura definida para el negocio.</li><li>Diseño responsive y navegación entre secciones.</li><li>Catálogo de productos o servicios, cuando corresponda.</li><li>Posibilidad de incorporar una tienda online con carrito y flujo de compra.</li><li>Gestión de contenidos y productos según la plataforma o desarrollo acordado.</li><li>SEO inicial y criterios técnicos de GEO.</li></ul>
+            <h4>Funcionalidades que puede incorporar</h4><p>Catálogos, tienda online, gestión de contenido y funcionalidades comerciales según el alcance. Las pasarelas, medios de pago e integraciones se detallan en la propuesta y no se garantizan si no están incluidas.</p>
+            <h4>Qué recibís</h4><p>El sitio publicado con las páginas, catálogo, funciones comerciales e integraciones expresamente incluidas en el alcance aprobado.</p>
+            <h4>Aspectos técnicos</h4><p>Se determina si el objetivo es presentar información y un catálogo o habilitar una experiencia de compra. Los medios de pago, la logística y las reglas comerciales se especifican en la propuesta.</p>
+            <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
+            <h4>Qué queda fuera del alcance</h4><p>Comisiones de proveedores, servicios de terceros, costos de medios de pago, logística, carga masiva de productos, licencias, dominio y mantenimiento posterior a la entrega, salvo que la propuesta lo indique.</p>
+            <h4>Posibilidades de ampliación</h4><p>El sitio puede ampliarse con nuevas secciones, productos, funcionalidades o integraciones, según la arquitectura y las condiciones acordadas.</p>
+            <h4>Modalidad de pago</h4><p>50% al comenzar y 50% antes de la publicación. Pagos en pesos argentinos.</p>
           </div>
           <button type="button" class="btn btn--solid" data-plan="Negocio digital">Consultar por este plan</button>
         </dialog>
+
         <dialog class="drawer" id="plan-apps" aria-labelledby="title-apps">
           <button type="button" class="drawer__close" data-close>Cerrar</button>
           <svg class="ico ico--big" aria-hidden="true"><use href="#i-app"/></svg>
@@ -353,20 +358,21 @@
           <p class="drawer__note">Pago en pesos argentinos</p>
           <p>Para proyectos que necesitan funcionalidades e interacción más allá de un sitio web informativo: usuarios, paneles, operaciones y datos.</p>
           <div class="drawer__body">
-                <h4>Para quién está pensado</h4><p>Para negocios que necesitan gestionar pedidos, usuarios, información u operaciones mediante una aplicación web propia.</p>
-                <h4>Qué necesidad resuelve</h4><p>Contar con funcionalidades e interacción más allá de un sitio informativo, con usuarios, paneles y operaciones definidas.</p>
-                <h4>Qué incluye</h4>
-                <ul><li>Aplicación web responsive y acceso mediante enlace.</li><li>Experiencia PWA cuando las características del proyecto lo permiten.</li><li>Autenticación, usuarios y permisos según requerimientos.</li><li>Panel administrativo y gestión de información.</li><li>Base de datos y operaciones definidas para el proyecto.</li><li>Integraciones y automatizaciones acordadas.</li></ul>
-                <h4>Funcionalidades que puede incorporar</h4><p>Sistemas de pedidos, aplicaciones de delivery, paneles de gestión e integraciones, según el alcance acordado.</p>
-                <h4>Qué recibís</h4><p>La aplicación publicada, los módulos acordados, las vistas de usuario y administración contempladas y las integraciones especificadas en la propuesta.</p>
-                <h4>Aspectos técnicos</h4><p>La complejidad de los módulos, perfiles, permisos, volumen de datos, servicios externos e infraestructura se evalúan individualmente.</p>
-                <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
-                <h4>Qué queda fuera del alcance</h4><p>Funciones no detalladas en la propuesta, mantenimiento posterior a la entrega, dominio, servicios de terceros y adicionales no especificados.</p>
-                <h4>Posibilidades de ampliación</h4><p>La aplicación puede ampliarse con nuevos módulos, funcionalidades o integraciones, según la arquitectura y las condiciones acordadas.</p>
-                <h4>Modalidad de pago</h4><p>50% al comenzar y 50% antes de la publicación. Pagos en pesos argentinos.</p>
+            <h4>Para quién está pensado</h4><p>Para negocios que necesitan gestionar pedidos, usuarios, información u operaciones mediante una aplicación web propia.</p>
+            <h4>Qué necesidad resuelve</h4><p>Contar con funcionalidades e interacción más allá de un sitio informativo, con usuarios, paneles y operaciones definidas.</p>
+            <h4>Qué incluye</h4>
+            <ul><li>Aplicación web responsive y acceso mediante enlace.</li><li>Experiencia PWA cuando las características del proyecto lo permiten.</li><li>Autenticación, usuarios y permisos según requerimientos.</li><li>Panel administrativo y gestión de información.</li><li>Base de datos y operaciones definidas para el proyecto.</li><li>Integraciones y automatizaciones acordadas.</li></ul>
+            <h4>Funcionalidades que puede incorporar</h4><p>Sistemas de pedidos, aplicaciones de delivery, paneles de gestión e integraciones, según el alcance acordado.</p>
+            <h4>Qué recibís</h4><p>La aplicación publicada, los módulos acordados, las vistas de usuario y administración contempladas y las integraciones especificadas en la propuesta.</p>
+            <h4>Aspectos técnicos</h4><p>La complejidad de los módulos, perfiles, permisos, volumen de datos, servicios externos e infraestructura se evalúan individualmente.</p>
+            <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
+            <h4>Qué queda fuera del alcance</h4><p>Funciones no detalladas en la propuesta, mantenimiento posterior a la entrega, dominio, servicios de terceros y adicionales no especificados.</p>
+            <h4>Posibilidades de ampliación</h4><p>La aplicación puede ampliarse con nuevos módulos, funcionalidades o integraciones, según la arquitectura y las condiciones acordadas.</p>
+            <h4>Modalidad de pago</h4><p>50% al comenzar y 50% antes de la publicación. Pagos en pesos argentinos.</p>
           </div>
           <button type="button" class="btn btn--solid" data-plan="Aplicaciones web">Consultar por este plan</button>
         </dialog>
+
         <dialog class="drawer" id="plan-medida" aria-labelledby="title-medida">
           <button type="button" class="drawer__close" data-close>Cerrar</button>
           <svg class="ico ico--big" aria-hidden="true"><use href="#i-tools"/></svg>
@@ -375,17 +381,17 @@
           <p class="drawer__note">Pago en pesos argentinos</p>
           <p>Para proyectos que requieren una arquitectura, lógica de negocio o conjunto de funcionalidades que no encaja en una solución estándar.</p>
           <div class="drawer__body">
-                <h4>Para quién está pensado</h4><p>Para proyectos con requerimientos particulares que necesitan análisis, diseño y desarrollo de funcionalidades específicas, sistemas, integraciones y automatizaciones.</p>
-                <h4>Qué necesidad resuelve</h4><p>Resolver procesos o requerimientos que no encajan en una solución estándar, con una arquitectura y lógica de negocio propias.</p>
-                <h4>Qué incluye</h4>
-                <ul><li>Análisis de requerimientos y definición funcional.</li><li>Diseño de arquitectura y estructura de datos.</li><li>Desarrollo de sistemas de gestión o plataformas personalizadas.</li><li>Roles, permisos, paneles y flujos de trabajo.</li><li>Integraciones mediante APIs y servicios compatibles.</li><li>Automatizaciones y procesos específicos.</li><li>Pruebas, puesta en producción y documentación acordada.</li></ul>
-                <h4>Funcionalidades que puede incorporar</h4><p>Módulos, integraciones, automatizaciones y flujos definidos después del relevamiento.</p>
-                <h4>Qué recibís</h4><p>Los módulos, funcionalidades, accesos, documentación y elementos técnicos expresamente definidos en la propuesta y las condiciones de entrega.</p>
-                <h4>Aspectos técnicos</h4><p>Se releva el proceso actual, se identifican objetivos y se documentan módulos, usuarios, reglas, integraciones y prioridades. Con esa información se establece una propuesta por etapas o entregas.</p>
-                <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
-                <h4>Qué queda fuera del alcance</h4><p>El alcance se define después del relevamiento. Licencias, consumos de APIs, costos externos y mantenimiento posterior a la entrega se identifican en la propuesta cuando correspondan.</p>
-                <h4>Posibilidades de ampliación</h4><p>Se definen según la arquitectura y las condiciones acordadas. Las ampliaciones se presupuestan aparte.</p>
-                <h4>Modalidad de pago</h4><p>40% al comenzar, 30% durante el desarrollo y 30% antes de la entrega. Pagos en pesos argentinos.</p>
+            <h4>Para quién está pensado</h4><p>Para proyectos con requerimientos particulares que necesitan análisis, diseño y desarrollo de funcionalidades específicas, sistemas, integraciones y automatizaciones.</p>
+            <h4>Qué necesidad resuelve</h4><p>Resolver procesos o requerimientos que no encajan en una solución estándar, con una arquitectura y lógica de negocio propias.</p>
+            <h4>Qué incluye</h4>
+            <ul><li>Análisis de requerimientos y definición funcional.</li><li>Diseño de arquitectura y estructura de datos.</li><li>Desarrollo de sistemas de gestión o plataformas personalizadas.</li><li>Roles, permisos, paneles y flujos de trabajo.</li><li>Integraciones mediante APIs y servicios compatibles.</li><li>Automatizaciones y procesos específicos.</li><li>Pruebas, puesta en producción y documentación acordada.</li></ul>
+            <h4>Funcionalidades que puede incorporar</h4><p>Módulos, integraciones, automatizaciones y flujos definidos después del relevamiento.</p>
+            <h4>Qué recibís</h4><p>Los módulos, funcionalidades, accesos, documentación y elementos técnicos expresamente definidos en la propuesta y las condiciones de entrega.</p>
+            <h4>Aspectos técnicos</h4><p>Se releva el proceso actual, se identifican objetivos y se documentan módulos, usuarios, reglas, integraciones y prioridades. Con esa información se establece una propuesta por etapas o entregas.</p>
+            <h4>Hosting</h4><p>12 meses de hosting incluidos, certificado SSL, configuración y publicación inicial, e infraestructura acorde al proyecto. El dominio no está incluido. Las bases de datos, APIs y servicios externos pagos se cotizan aparte. La renovación anual del hosting se presupuesta según consumo y recursos.</p>
+            <h4>Qué queda fuera del alcance</h4><p>El alcance se define después del relevamiento. Licencias, consumos de APIs, costos externos y mantenimiento posterior a la entrega se identifican en la propuesta cuando correspondan.</p>
+            <h4>Posibilidades de ampliación</h4><p>Se definen según la arquitectura y las condiciones acordadas. Las ampliaciones se presupuestan aparte.</p>
+            <h4>Modalidad de pago</h4><p>40% al comenzar, 30% durante el desarrollo y 30% antes de la entrega. Pagos en pesos argentinos.</p>
           </div>
           <button type="button" class="btn btn--solid" data-plan="Desarrollo a medida">Consultar por este plan</button>
         </dialog>
@@ -451,16 +457,28 @@
       <div class="footer__cols">
         <nav aria-label="Navegación">
           <strong>Navegación</strong>
-          <a href="#main">Inicio</a><a href="#servicios">Servicios</a><a href="#soluciones">Soluciones</a><a href="#beneficios">Beneficios</a><a href="#trabajos">Proyectos</a><a href="#planes">Planes</a><a href="#contacto">Contacto</a>
+          <a href="#main">Inicio</a>
+          <a href="#servicios">Servicios</a>
+          <a href="#soluciones">Soluciones</a>
+          <a href="#beneficios">Beneficios</a>
+          <a href="#trabajos">Proyectos</a>
+          <a href="#planes">Planes</a>
+          <a href="#contacto">Contacto</a>
         </nav>
+
         <nav aria-label="Legal">
           <strong>Legal</strong>
           <a href="privacidad.html">Política de Privacidad</a>
           <a href="cookies.html">Política de Cookies</a>
         </nav>
       </div>
-      <div class="footer__big" id="footerBig" aria-hidden="true"><span>t</span><span>a</span><span>g</span><span>b</span><span>a</span><span>c</span><span>k</span></div>
-      <p class="footer__copy">© 2026 TAGBACK. Todos los derechos reservados.</p>
+
+      <a class="footer__brand" href="https://tagback.com.ar/" aria-label="TAGBACK — Inicio">
+        <img class="footer__logo" src="assets/logo/tagback.svg" alt="" width="34" height="34">
+        <div class="footer__big" id="footerBig" aria-hidden="true"><span>t</span><span>a</span><span>g</span><span>b</span><span>a</span><span>c</span><span>k</span></div>
+      </a>
+
+      <p class="footer__copy">© <span id="currentYear"></span> tagback. Todos los derechos reservados.</p>
     </div>
   </footer>
 
@@ -471,6 +489,9 @@
     <button class="btn" data-cookie="rejected">Rechazar</button>
   </div>
 
+  <script>
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+  </script>
   <script src="js/script.js" defer></script>
 </body>
 </html>
