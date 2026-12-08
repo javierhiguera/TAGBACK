@@ -62,6 +62,8 @@
 
   <div class="progress" id="progress"></div>
 
+  <div class="fx" id="fx" aria-hidden="true"><i></i><i></i><i></i><span></span><canvas id="fxCanvas"></canvas></div>
+
   <header class="header" id="header">
     <a class="brand" href="#main">
       <img src="assets/logo/tagback.svg" alt="" width="30" height="30">
@@ -84,7 +86,6 @@
 
   <main id="main">
     <section class="hero">
-      <div class="hero__bg" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
       <div class="wrap hero__grid">
         <div class="hero__content">
           <h1 class="hero__title" data-split>Hay otra forma de mostrar <em>lo que hacés.</em></h1>
@@ -107,13 +108,6 @@
         </div>
       </div>
     </section>
-
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Landing pages</span><i></i><span>Tiendas online</span><i></i><span>Apps web</span><i></i><span>Sistemas de gestión</span><i></i><span>Automatizaciones</span><i></i>
-        <span>Landing pages</span><i></i><span>Tiendas online</span><i></i><span>Apps web</span><i></i><span>Sistemas de gestión</span><i></i><span>Automatizaciones</span><i></i>
-      </div>
-    </div>
 
     <section class="morph" id="morph" aria-labelledby="morphTitle">
       <div class="wrap morph__layout">
@@ -282,14 +276,6 @@
       </div>
     </section>
 
-    <section class="impact">
-      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="sigil" aria-hidden="true"></div>
-      <div class="wrap">
-        <h2 data-split>Tu marca merece un lugar propio en internet.</h2>
-        <a class="btn btn--solid" href="#contacto" data-reveal>Contanos tu proyecto</a>
-      </div>
-    </section>
 
     <section class="section plans" id="planes">
       <div class="wrap">
@@ -475,6 +461,19 @@
             <div><dt>Ubicación</dt><dd>Florencio Varela · Buenos Aires, Argentina · CP 1888</dd></div>
           </dl>
         </div>
+      </div>
+    </section>
+    <section class="section clients" id="clientes" aria-labelledby="clientesTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="clientesTitle" data-split>Clientes que confían en nosotros.</h2>
+        </div>
+        <!-- Para sumar un logo: copiá un <li class="clients__item"> y poné <img src="assets/images/clientes/marca.svg" alt="Nombre de la marca"> en lugar del texto. -->
+        <ul class="clients__grid" data-reveal>
+          <li class="clients__item"><span>Migaja</span></li>
+          <li class="clients__item"><span>Nivel Pulidos</span></li>
+          <li class="clients__item"><span>Pulidos Quilmes</span></li>
+        </ul>
       </div>
     </section>
   </main>
