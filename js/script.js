@@ -165,8 +165,8 @@
     }
 
     $$('.work__media').forEach(function (box) {
-      var r = box.getBoundingClientRect(), img = $('img', box);
-      if (!img || r.bottom < 0 || r.top > vh) return;
+      var r = box.getBoundingClientRect(), img = $('img:not(.mock__frame)', box);
+      if (!img || box.classList.contains('work__media--mock') || r.bottom < 0 || r.top > vh) return;
       var k = (r.top + r.height / 2 - vh / 2) / vh;
       img.style.transform = 'translate3d(0,' + clamp(k * -50, -r.height * 0.07, r.height * 0.07) + 'px,0)';
     });
@@ -236,7 +236,7 @@
     }, { threshold: 0.2 }).observe($('#morph'));
   }
 
-  $$('.work__media img, .shot__view img').forEach(function (img) {
+  $$('.work__media img:not(.mock__frame), .mock__screen img, .mini__media img').forEach(function (img) {
     var hide = function () { img.style.display = 'none'; };
     img.addEventListener('error', hide);
     if (img.complete && !img.naturalWidth && img.getAttribute('loading') !== 'lazy') hide();
