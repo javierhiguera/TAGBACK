@@ -84,10 +84,11 @@
 
   <main id="main">
     <section class="hero">
+      <div class="hero__bg" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
       <div class="wrap hero__grid">
         <div class="hero__content">
           <h1 class="hero__title" data-split>Hay otra forma de mostrar <em>lo que hacés.</em></h1>
-          <p class="hero__text" data-reveal>Diseñamos y desarrollamos sitios web profesionales en Florencio Varela, adaptados a cada proyecto. Desde landing pages y sitios institucionales hasta tiendas online y aplicaciones web, creamos soluciones digitales para que tu marca tenga su lugar en internet.</p>
+          <p class="hero__text" data-reveal>Sitios web, tiendas y aplicaciones a medida en Florencio Varela, para que tu marca tenga su lugar en internet.</p>
           <div class="hero__actions" data-reveal>
             <a class="btn btn--solid" href="#soluciones">Conocer soluciones</a>
             <a class="btn" href="#contacto">Iniciar consulta</a>
@@ -106,6 +107,13 @@
         </div>
       </div>
     </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Landing pages</span><i></i><span>Tiendas online</span><i></i><span>Apps web</span><i></i><span>Sistemas de gestión</span><i></i><span>Automatizaciones</span><i></i>
+        <span>Landing pages</span><i></i><span>Tiendas online</span><i></i><span>Apps web</span><i></i><span>Sistemas de gestión</span><i></i><span>Automatizaciones</span><i></i>
+      </div>
+    </div>
 
     <section class="morph" id="morph" aria-labelledby="morphTitle">
       <div class="wrap morph__layout">
@@ -131,15 +139,15 @@
       <div class="process__sticky">
         <div class="wrap section-head">
           <h2 data-split>De la idea al resultado.</h2>
-          <p data-reveal>Un proceso organizado para transformar tus necesidades en una solución digital funcional.</p>
+          <p data-reveal>De la primera charla a un proyecto funcionando.</p>
         </div>
         <div class="process__line" aria-hidden="true"><span id="processLine"></span></div>
         <ol class="process__track" id="processTrack">
-          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-chat"/></svg><h3>Contacto y relevamiento</h3><p>Conocemos tu proyecto, tus necesidades y objetivos. Relevamos qué querés lograr, qué información tenés y qué esperás de la solución.</p></li>
-          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-doc"/></svg><h3>Definición de la propuesta</h3><p>Determinamos el alcance, las funcionalidades y las características del desarrollo. Recibís una propuesta con alcance, precio, plazos y condiciones.</p></li>
-          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-code"/></svg><h3>Diseño y desarrollo</h3><p>Construimos la solución según lo acordado, con atención al diseño y al funcionamiento del proyecto.</p></li>
-          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-check"/></svg><h3>Revisión y ajustes</h3><p>Verificamos el funcionamiento y realizamos los ajustes contemplados en la propuesta aprobada.</p></li>
-          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-launch"/></svg><h3>Publicación y entrega</h3><p>Ponemos el proyecto en funcionamiento y entregamos los accesos correspondientes según lo acordado.</p></li>
+          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-chat"/></svg><h3>Contacto y relevamiento</h3><p>Conocemos tu proyecto y qué querés lograr.</p></li>
+          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-doc"/></svg><h3>Definición de la propuesta</h3><p>Recibís una propuesta con alcance, precio y plazos.</p></li>
+          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-code"/></svg><h3>Diseño y desarrollo</h3><p>Construimos lo acordado, cuidando diseño y funcionamiento.</p></li>
+          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-check"/></svg><h3>Revisión y ajustes</h3><p>Probamos todo y hacemos los ajustes acordados.</p></li>
+          <li class="step"><svg class="ico ico--big" aria-hidden="true"><use href="#i-launch"/></svg><h3>Publicación y entrega</h3><p>Lo publicamos y te entregamos los accesos.</p></li>
         </ol>
       </div>
     </section>
@@ -148,19 +156,19 @@
       <div class="wrap">
         <div class="section-head">
           <h2 data-split>Servicios digitales para cada necesidad.</h2>
-          <p data-reveal>Desde una landing page hasta una aplicación web, desarrollamos soluciones digitales según los objetivos y procesos de cada proyecto.</p>
+          <p data-reveal>De una landing page a una aplicación web, según cada proyecto.</p>
         </div>
         <div class="services__grid">
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-window"/></svg><h3>Desarrollo web</h3><p>Diseño y desarrollo de sitios web adaptados a las necesidades de cada proyecto. Definimos estructura, secciones y funcionalidades según lo que necesitás comunicar y hacer.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-target"/></svg><h3>Landing pages</h3><p>Páginas orientadas a presentar productos, servicios, propuestas comerciales o campañas. Sirven para comunicar una propuesta concreta y facilitar una acción: consultar, solicitar un presupuesto o reservar.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-cart"/></svg><h3>Tiendas online</h3><p>Plataformas para presentar productos, gestionar un catálogo y recibir compras o consultas. Incluyen catálogo, fichas de producto y flujo de compra según el alcance definido.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-bag"/></svg><h3>Aplicaciones de delivery</h3><p>Aplicaciones web progresivas (PWA) para mostrar productos, recibir pedidos y gestionar el flujo de compra. Incluyen catálogo, carrito, envío por WhatsApp y panel administrativo, con acceso mediante enlace. No son aplicaciones nativas de Android o iOS.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-tools"/></svg><h3>Mantenimiento</h3><p>Actualizaciones, correcciones y tareas de mantenimiento de los desarrollos. Se contrata por separado; incluye actualizaciones técnicas, mantenimiento preventivo y corrección de problemas de funcionamiento.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-data"/></svg><h3>Hosting</h3><p>Alojamiento de los proyectos, sujeto a las condiciones y recursos definidos para cada servicio. Incluye 12 meses de hosting, certificado SSL, configuración y publicación inicial. Dominio no incluido; la renovación anual se presupuesta según consumo y recursos.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-globe"/></svg><h3>Dominios</h3><p>Asistencia con la gestión y configuración de dominios. El registro y la renovación se cotizan según el proveedor y la extensión; no están incluidos en los planes.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-link"/></svg><h3>Integraciones</h3><p>Conexión entre plataformas, servicios y herramientas externas. Permite intercambiar información entre el sitio o la aplicación y otros servicios, evitando tareas duplicadas.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-loop"/></svg><h3>Automatizaciones</h3><p>Automatización de procesos y tareas mediante integraciones y herramientas digitales. Permite reducir pasos manuales en tareas repetitivas del negocio.</p></article>
-          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-check"/></svg><h3>SEO / GEO</h3><p>Optimización técnica y estructural para mejorar la comprensión, indexación y visibilidad del contenido en buscadores y motores de respuesta.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-window"/></svg><h3>Desarrollo web</h3><p>Sitios web a medida de cada proyecto.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-target"/></svg><h3>Landing pages</h3><p>Una propuesta clara y una acción: consultar o reservar.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-cart"/></svg><h3>Tiendas online</h3><p>Catálogo, fichas de producto y flujo de compra.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-bag"/></svg><h3>Aplicaciones de delivery</h3><p>PWA con carrito, pedidos por WhatsApp y panel. No son apps nativas.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-tools"/></svg><h3>Mantenimiento</h3><p>Actualizaciones y correcciones. Se contrata por separado.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-data"/></svg><h3>Hosting</h3><p>Alojamiento con SSL y publicación inicial. Dominio aparte.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-globe"/></svg><h3>Dominios</h3><p>Gestión y configuración. Se cotiza aparte.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-link"/></svg><h3>Integraciones</h3><p>Tu sitio conectado con otras herramientas.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-loop"/></svg><h3>Automatizaciones</h3><p>Menos pasos manuales en tareas repetitivas.</p></article>
+          <article class="card" data-reveal><svg class="ico ico--mid" aria-hidden="true"><use href="#i-check"/></svg><h3>SEO / GEO</h3><p>Más visibilidad en buscadores y motores de respuesta.</p></article>
         </div>
       </div>
     </section>
@@ -169,36 +177,29 @@
       <div class="wrap">
         <div class="section-head">
           <h2 data-split>Soluciones para distintas formas de trabajar.</h2>
-          <p data-reveal>Desarrollamos herramientas digitales según la actividad, los procesos y los objetivos de cada negocio. Cada solución puede contratarse dentro del plan correspondiente o definirse como un desarrollo específico.</p>
+          <p data-reveal>Herramientas digitales según la actividad y los objetivos de cada negocio.</p>
         </div>
         <div class="stack">
           <article class="sol" style="--n:0">
-            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-window"/></svg><span class="tag">PRESENCIA</span><h3>Presencia digital y sitios institucionales</h3><p>Para negocios y profesionales que necesitan un espacio propio en internet donde presentar quiénes son, qué ofrecen y cómo contactarlos.</p></div>
-            <ul><li>Estructura de páginas y navegación.</li><li>Secciones informativas y de contacto.</li><li>Diseño adaptable a celulares y computadoras.</li><li>Configuración técnica y SEO inicial.</li></ul>
+            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-window"/></svg><span class="tag">PRESENCIA</span><h3>Presencia digital y sitios institucionales</h3><p>Tu espacio propio en internet para presentar quién sos y cómo contactarte.</p><details class="sol__more"><summary>Ver qué incluye</summary><ul><li>Estructura de páginas y navegación.</li><li>Secciones informativas y de contacto.</li><li>Diseño adaptable a celulares y computadoras.</li><li>Configuración técnica y SEO inicial.</li></ul></details></div>
           </article>
           <article class="sol" style="--n:1">
-            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-target"/></svg><span class="tag">COMERCIAL</span><h3>Landing pages comerciales</h3><p>Para presentar una propuesta concreta, un producto o una campaña, y facilitar una acción puntual como consultar, solicitar un presupuesto o reservar.</p></div>
-            <ul><li>Secciones organizadas y llamadas a la acción.</li><li>Formulario de contacto e integración de enlaces.</li><li>Diseño adaptable y estructura técnica.</li><li>SEO inicial según el alcance.</li></ul>
+            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-target"/></svg><span class="tag">COMERCIAL</span><h3>Landing pages comerciales</h3><p>Una propuesta o campaña con una acción clara: consultar o reservar.</p><details class="sol__more"><summary>Ver qué incluye</summary><ul><li>Secciones organizadas y llamadas a la acción.</li><li>Formulario de contacto e integración de enlaces.</li><li>Diseño adaptable y estructura técnica.</li><li>SEO inicial según el alcance.</li></ul></details></div>
           </article>
           <article class="sol" style="--n:2">
-            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-cart"/></svg><span class="tag">VENTAS</span><h3>Tiendas online</h3><p>Para mostrar productos, recibir pedidos y organizar el recorrido de compra desde un sitio web propio.</p></div>
-            <ul><li>Catálogo y fichas de productos.</li><li>Carrito y flujo de compra según alcance.</li><li>Gestión de pedidos y datos de clientes.</li><li>Medios de pago y envíos mediante integraciones compatibles.</li></ul>
+            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-cart"/></svg><span class="tag">VENTAS</span><h3>Tiendas online</h3><p>Mostrá productos, recibí pedidos y ordená la compra.</p><details class="sol__more"><summary>Ver qué incluye</summary><ul><li>Catálogo y fichas de productos.</li><li>Carrito y flujo de compra según alcance.</li><li>Gestión de pedidos y datos de clientes.</li><li>Medios de pago y envíos mediante integraciones compatibles.</li></ul></details></div>
           </article>
           <article class="sol" style="--n:3">
-            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-bag"/></svg><span class="tag">PEDIDOS</span><h3>Aplicaciones de delivery y pedidos</h3><p>Para comercios que necesitan publicar su menú, recibir pedidos y administrar la operación desde una interfaz propia.</p></div>
-            <ul><li>Catálogo organizado por categorías.</li><li>Carrito y armado del pedido.</li><li>Envío del pedido por WhatsApp.</li><li>Panel administrativo para productos y pedidos.</li><li>Acceso mediante enlace y diseño responsive.</li></ul>
+            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-bag"/></svg><span class="tag">PEDIDOS</span><h3>Aplicaciones de delivery y pedidos</h3><p>Publicá tu menú, recibí pedidos y administrá todo en un solo lugar.</p><details class="sol__more"><summary>Ver qué incluye</summary><ul><li>Catálogo organizado por categorías.</li><li>Carrito y armado del pedido.</li><li>Envío del pedido por WhatsApp.</li><li>Panel administrativo para productos y pedidos.</li><li>Acceso mediante enlace y diseño responsive.</li></ul></details></div>
           </article>
           <article class="sol" style="--n:4">
-            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-app"/></svg><span class="tag">APLICACIONES</span><h3>Aplicaciones web</h3><p>Para proyectos que necesitan funcionalidades e interacción más allá de un sitio informativo: usuarios, paneles, operaciones y datos.</p></div>
-            <ul><li>Autenticación, usuarios y permisos según requerimientos.</li><li>Panel administrativo y gestión de información.</li><li>Base de datos y operaciones definidas.</li><li>Integraciones y automatizaciones acordadas.</li></ul>
+            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-app"/></svg><span class="tag">APLICACIONES</span><h3>Aplicaciones web</h3><p>Usuarios, paneles y datos, más allá de un sitio informativo.</p><details class="sol__more"><summary>Ver qué incluye</summary><ul><li>Autenticación, usuarios y permisos según requerimientos.</li><li>Panel administrativo y gestión de información.</li><li>Base de datos y operaciones definidas.</li><li>Integraciones y automatizaciones acordadas.</li></ul></details></div>
           </article>
           <article class="sol" style="--n:5">
-            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-panel"/></svg><span class="tag">OPERACIONES</span><h3>Sistemas de gestión</h3><p>Para centralizar información y administrar tareas habituales del negocio desde un entorno privado.</p></div>
-            <ul><li>Gestión de clientes, productos y servicios.</li><li>Pedidos, turnos, registros o inventario.</li><li>Usuarios, roles y permisos.</li><li>Paneles de consulta y seguimiento.</li></ul>
+            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-panel"/></svg><span class="tag">OPERACIONES</span><h3>Sistemas de gestión</h3><p>Toda la información y las tareas del negocio en un entorno privado.</p><details class="sol__more"><summary>Ver qué incluye</summary><ul><li>Gestión de clientes, productos y servicios.</li><li>Pedidos, turnos, registros o inventario.</li><li>Usuarios, roles y permisos.</li><li>Paneles de consulta y seguimiento.</li></ul></details></div>
           </article>
           <article class="sol" style="--n:6">
-            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-tools"/></svg><span class="tag">A MEDIDA</span><h3>Desarrollos e integraciones a medida</h3><p>Para proyectos con requerimientos particulares que no encajan en una solución estándar: arquitectura, lógica de negocio o funcionalidades específicas.</p></div>
-            <ul><li>Análisis de requerimientos y definición funcional.</li><li>Desarrollo de módulos y flujos específicos.</li><li>Integraciones mediante APIs y servicios compatibles.</li><li>Automatizaciones y procesos propios del negocio.</li></ul>
+            <div><svg class="ico ico--big" aria-hidden="true"><use href="#i-tools"/></svg><span class="tag">A MEDIDA</span><h3>Desarrollos e integraciones a medida</h3><p>Para requerimientos particulares que no encajan en una solución estándar.</p><details class="sol__more"><summary>Ver qué incluye</summary><ul><li>Análisis de requerimientos y definición funcional.</li><li>Desarrollo de módulos y flujos específicos.</li><li>Integraciones mediante APIs y servicios compatibles.</li><li>Automatizaciones y procesos propios del negocio.</li></ul></details></div>
           </article>
         </div>
       </div>
@@ -208,16 +209,16 @@
       <div class="wrap">
         <div class="section-head">
           <h2 data-split>Tecnología pensada para tu proyecto.</h2>
-          <p data-reveal>Desarrollamos soluciones digitales con objetivos claros, atención al detalle y posibilidades de evolución.</p>
+          <p data-reveal>Objetivos claros, atención al detalle y espacio para crecer.</p>
         </div>
         <ul class="benefits__list">
-          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-globe"/></svg><h3>Presencia propia en internet</h3><p>Un espacio digital propio para presentar tu negocio, tus productos o tus servicios.</p></li>
-          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-grid"/></svg><h3>Productos y servicios organizados</h3><p>Presentar tu oferta de forma clara, con secciones y estructuras pensadas para cada caso.</p></li>
-          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-data"/></svg><h3>Información centralizada</h3><p>Reunir en un solo entorno la información y las funcionalidades que tu operación necesita.</p></li>
-          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-chat"/></svg><h3>Consultas, pedidos y operaciones</h3><p>Facilitar los canales de contacto, la recepción de pedidos y las tareas habituales del negocio.</p></li>
-          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-link"/></svg><h3>Herramientas conectadas</h3><p>Conectar plataformas y servicios externos compatibles para evitar tareas duplicadas.</p></li>
-          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-fit"/></svg><h3>Soluciones adaptadas</h3><p>Funcionalidades definidas según los objetivos y las necesidades de cada proyecto.</p></li>
-          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-grow"/></svg><h3>Estructura preparada para evolucionar</h3><p>Soluciones que pueden ampliarse según las necesidades futuras del proyecto.</p></li>
+          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-globe"/></svg><h3>Presencia propia en internet</h3></li>
+          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-grid"/></svg><h3>Productos y servicios organizados</h3></li>
+          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-data"/></svg><h3>Información centralizada</h3></li>
+          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-chat"/></svg><h3>Consultas, pedidos y operaciones</h3></li>
+          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-link"/></svg><h3>Herramientas conectadas</h3></li>
+          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-fit"/></svg><h3>Soluciones adaptadas</h3></li>
+          <li class="benefit"><svg class="ico ico--mid" aria-hidden="true"><use href="#i-grow"/></svg><h3>Estructura preparada para evolucionar</h3></li>
         </ul>
       </div>
     </section>
@@ -226,7 +227,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 data-split>Ideas convertidas en soluciones digitales.</h2>
-          <p data-reveal>Conocé nuestros proyectos y ejemplos de desarrollo. Cada trabajo refleja una necesidad y una solución construida mediante diseño y tecnología.</p>
+          <p data-reveal>Cada trabajo parte de una necesidad concreta.</p>
         </div>
 
         <article class="work">
@@ -282,6 +283,8 @@
     </section>
 
     <section class="impact">
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="sigil" aria-hidden="true"></div>
       <div class="wrap">
         <h2 data-split>Tu marca merece un lugar propio en internet.</h2>
         <a class="btn btn--solid" href="#contacto" data-reveal>Contanos tu proyecto</a>
@@ -292,7 +295,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 data-split>Planes de desarrollo.</h2>
-          <p data-reveal>Cuatro niveles de solución para distintos objetivos. Revisá el alcance de cada uno y solicitá una propuesta según las funcionalidades que necesitás.</p>
+          <p data-reveal>Cuatro niveles según lo que necesitás. Revisá el alcance y pedí tu propuesta.</p>
         </div>
 
         <div class="plans__grid">
