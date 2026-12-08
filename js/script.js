@@ -249,6 +249,22 @@
   });
 
   if (!reduce) {
+    var heroBg = $('.hero__bg');
+    $('.hero').addEventListener('pointermove', function (e) {
+      var hb = $('.hero').getBoundingClientRect();
+      heroBg.style.setProperty('--gx', (e.clientX - hb.left) + 'px');
+      heroBg.style.setProperty('--gy', (e.clientY - hb.top) + 'px');
+    });
+    $$('.card, .step, .mini').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--lx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--ly', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
+  if (!reduce) {
     $('.hero').addEventListener('pointermove', function (e) {
       var x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
       $$('.shot').forEach(function (el) {
