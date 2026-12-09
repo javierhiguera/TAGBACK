@@ -355,97 +355,60 @@
   });
 })();
 
-/* Fondo global: curvas de nivel (marching squares) que ondulan con el mouse y el scroll */
+/* Fondo global: malla de degradado fluida (renderizada en baja resolución y suavizada) */
 (function () {
   'use strict';
   var fx = document.getElementById('fx'), cv = document.getElementById('fxCanvas');
   if (!fx || !cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CW = 128, CH = 72, img, data, running = true;
+  cv.width = CW; cv.height = CH;
+  img = ctx.createImageData(CW, CH); data = img.data;
 
-  var P = new Uint8Array(512), perm = [], i;
-  for (i = 0; i < 256; i++) perm[i] = i;
-  for (i = 255; i > 0; i--) { var r = Math.floor(Math.abs(Math.sin(i * 91.7) * 10000)) % (i + 1), t = perm[i]; perm[i] = perm[r]; perm[r] = t; }
-  for (i = 0; i < 512; i++) P[i] = perm[i & 255];
-  function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
-  function lerp(t, a, b) { return a + t * (b - a); }
-  function grad(h, x, y, z) { h &= 15; var u = h < 8 ? x : y, v = h < 4 ? y : (h === 12 || h === 14 ? x : z); return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); }
-  function noise(x, y, z) {
-    var X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255;
-    x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z);
-    var u = fade(x), v = fade(y), w = fade(z);
-    var A = P[X] + Y, AA = P[A] + Z, AB = P[A + 1] + Z, B = P[X + 1] + Y, BA = P[B] + Z, BB = P[B + 1] + Z;
-    return lerp(w, lerp(v, lerp(u, grad(P[AA], x, y, z), grad(P[BA], x - 1, y, z)), lerp(u, grad(P[AB], x, y - 1, z), grad(P[BB], x - 1, y - 1, z))),
-      lerp(v, lerp(u, grad(P[AA + 1], x, y, z - 1), grad(P[BA + 1], x - 1, y, z - 1)), lerp(u, grad(P[AB + 1], x, y - 1, z - 1), grad(P[BB + 1], x - 1, y - 1, z - 1))));
-  }
+  // Paleta (crema base + azul de marca en distintas profundidades)
+  var BASE = [244, 242, 236], SKY = [207, 220, 240], MID = [139, 163, 199], DEEP = [88, 116, 163], GLOW = [255, 255, 255];
+  var mx = 0.7, my = 0.4, tx = 0.7, ty = 0.4, sc = 0;
 
-  var W, H, cell, cols, rows, field, mx = -999, my = -999, tx = -999, ty = -999, scrollY = 0, running = true;
-  var levels = [-0.45, -0.2, 0.05, 0.3, 0.55];
+  function sstep(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
 
-  function size() {
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = W; cv.height = H;
-    cell = W < 700 ? 26 : 22;
-    cols = Math.ceil(W / cell) + 1; rows = Math.ceil(H / cell) + 1;
-    field = new Float32Array((cols + 1) * (rows + 1));
-    draw(performance.now());
-  }
+  function render(now) {
+    var t = now * 0.00006, p = 0, x, y, u, v;
+    var off = sc * 0.00018;
+    for (y = 0; y < CH; y++) {
+      v = y / CH + off;
+      for (x = 0; x < CW; x++) {
+        u = x / CW;
+        // dominios deformados: ondas suaves que se doblan entre sí
+        var w1 = Math.sin(u * 3.1 + t * 2.1 + Math.sin(v * 2.6 - t * 1.7) * 1.4);
+        var w2 = Math.sin(v * 3.4 - t * 1.6 + Math.sin(u * 2.2 + t * 1.3) * 1.6);
+        var w3 = Math.sin((u + v) * 2.3 + t * 1.2 + Math.sin(u * 4.1 - t) * 0.8);
+        var a = sstep(0.1, 1.0, w1 * 0.6 + w2 * 0.5);          // velo azul medio
+        var b = sstep(0.25, 1.1, w2 * 0.5 + w3 * 0.6);         // velo celeste
+        var c = sstep(0.75, 1.3, w1 * 0.5 + w3 * 0.7 - w2 * 0.2); // acento profundo, escaso
+        var dx = u - mx, dy = (y / CH) - my, g = Math.exp(-(dx * dx * 1.6 + dy * dy * 3.2) * 9) * 0.55; // luz que sigue al mouse
 
-  function seg(x1, y1, x2, y2) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
-
-  function draw(now) {
-    var t = now * 0.00004, off = scrollY * 0.18, c, r, k, n = cols + 1;
-    for (r = 0; r <= rows; r++) {
-      for (c = 0; c <= cols; c++) {
-        var x = c * cell, y = r * cell;
-        var v = noise(x * 0.0026, (y + off) * 0.0026, t) * 0.9 + noise(x * 0.007, (y + off) * 0.007, t * 1.7) * 0.25;
-        var dx = x - mx, dy = y - my;
-        v += 1.1 * Math.exp(-(dx * dx + dy * dy) / (2 * 150 * 150)) * Math.cos(Math.sqrt(dx * dx + dy * dy) * 0.045 - now * 0.0016);
-        field[r * n + c] = v;
+        var r = BASE[0], gg = BASE[1], bb = BASE[2], k;
+        k = b * 0.55; r += (SKY[0] - r) * k; gg += (SKY[1] - gg) * k; bb += (SKY[2] - bb) * k;
+        k = a * 0.42; r += (MID[0] - r) * k; gg += (MID[1] - gg) * k; bb += (MID[2] - bb) * k;
+        k = c * 0.30; r += (DEEP[0] - r) * k; gg += (DEEP[1] - gg) * k; bb += (DEEP[2] - bb) * k;
+        k = g;        r += (GLOW[0] - r) * k; gg += (GLOW[1] - gg) * k; bb += (GLOW[2] - bb) * k;
+        data[p++] = r; data[p++] = gg; data[p++] = bb; data[p++] = 255;
       }
     }
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineWidth = 1.15; ctx.lineCap = 'round';
-    for (k = 0; k < levels.length; k++) {
-      var L = levels[k];
-      ctx.strokeStyle = 'rgba(139,163,199,' + (0.28 + k * 0.07) + ')';
-      ctx.beginPath();
-      for (r = 0; r < rows; r++) {
-        for (c = 0; c < cols; c++) {
-          var a = field[r * n + c], b = field[r * n + c + 1], d = field[(r + 1) * n + c], e = field[(r + 1) * n + c + 1];
-          var idx = (a > L ? 8 : 0) | (b > L ? 4 : 0) | (e > L ? 2 : 0) | (d > L ? 1 : 0);
-          if (idx === 0 || idx === 15) continue;
-          var x0 = c * cell, y0 = r * cell;
-          var top = [x0 + cell * (L - a) / (b - a), y0], right = [x0 + cell, y0 + cell * (L - b) / (e - b)],
-              bottom = [x0 + cell * (L - d) / (e - d), y0 + cell], left = [x0, y0 + cell * (L - a) / (d - a)];
-          switch (idx) {
-            case 1: case 14: seg(left[0], left[1], bottom[0], bottom[1]); break;
-            case 2: case 13: seg(bottom[0], bottom[1], right[0], right[1]); break;
-            case 3: case 12: seg(left[0], left[1], right[0], right[1]); break;
-            case 4: case 11: seg(top[0], top[1], right[0], right[1]); break;
-            case 6: case 9: seg(top[0], top[1], bottom[0], bottom[1]); break;
-            case 7: case 8: seg(left[0], left[1], top[0], top[1]); break;
-            case 5: seg(left[0], left[1], top[0], top[1]); seg(bottom[0], bottom[1], right[0], right[1]); break;
-            case 10: seg(left[0], left[1], bottom[0], bottom[1]); seg(top[0], top[1], right[0], right[1]); break;
-          }
-        }
-      }
-      ctx.stroke();
-    }
+    ctx.putImageData(img, 0, 0);
   }
 
   function frame(now) {
     if (!running) return;
-    mx += (tx - mx) * 0.12; my += (ty - my) * 0.12;
-    draw(now);
+    mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+    render(now);
     requestAnimationFrame(frame);
   }
 
-  window.addEventListener('resize', size);
-  window.addEventListener('scroll', function () { scrollY = window.pageYOffset; if (reduce) draw(performance.now()); }, { passive: true });
+  window.addEventListener('scroll', function () { sc = window.pageYOffset; if (reduce) render(performance.now()); }, { passive: true });
   window.addEventListener('pointermove', function (e) {
-    tx = e.clientX; ty = e.clientY;
-    if (mx === -999) { mx = tx; my = ty; }
+    tx = e.clientX / window.innerWidth; ty = e.clientY / window.innerHeight;
     fx.style.setProperty('--gx', e.clientX + 'px');
     fx.style.setProperty('--gy', e.clientY + 'px');
   }, { passive: true });
@@ -454,6 +417,6 @@
     if (running && !reduce) requestAnimationFrame(frame);
   });
 
-  size();
+  render(performance.now());
   if (!reduce) requestAnimationFrame(frame);
 })();
