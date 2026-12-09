@@ -444,15 +444,25 @@ h3 { font-size: 1.35rem; }
 .sol__more ul { max-width: 56ch; margin-top: 6px; }
 
 
-/* ===== Fondo global animado: curvas de nivel + luz + puntos ===== */
-.fx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.fx i { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .5; background: var(--accent); animation: drift 20s ease-in-out infinite alternate; will-change: transform; }
-.fx i:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -16vw; }
-.fx i:nth-child(2) { width: 38vw; height: 38vw; right: -10vw; top: 22%; opacity: .36; animation-duration: 26s; animation-delay: -7s; }
-.fx i:nth-child(3) { width: 34vw; height: 34vw; left: 28%; bottom: -18vw; opacity: .3; animation-duration: 23s; animation-delay: -12s; }
-.fx span { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(25, 25, 25, .38) 1.3px, transparent 1.7px); background-size: 30px 30px; -webkit-mask-image: radial-gradient(300px circle at var(--gx, 70%) var(--gy, 40%), #000, transparent 75%); mask-image: radial-gradient(300px circle at var(--gx, 70%) var(--gy, 40%), #000, transparent 75%); }
+/* ===== Fondo global: malla de degradado fluida + rejilla de precisión + grano ===== */
+.fx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
 .fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-@keyframes drift { to { transform: translate3d(8vw, 6vw, 0) scale(1.15); } }
+.fx__grid { position: absolute; inset: 0;
+  background-image: linear-gradient(to right, rgba(25, 25, 25, .9) 1px, transparent 1px), linear-gradient(to bottom, rgba(25, 25, 25, .9) 1px, transparent 1px);
+  background-size: 80px 80px; background-position: -1px -1px;
+  opacity: .05;
+}
+.fx__grid::after { content: ""; position: absolute; inset: 0;
+  background: inherit; background-size: inherit; background-position: inherit;
+  opacity: 3.2;
+  -webkit-mask-image: radial-gradient(340px circle at var(--gx, 70%) var(--gy, 40%), #000, transparent 72%);
+  mask-image: radial-gradient(340px circle at var(--gx, 70%) var(--gy, 40%), #000, transparent 72%);
+}
+.fx__grain { position: absolute; inset: -50%; opacity: .07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
 main, .footer { position: relative; z-index: 1; }
 
 /* Secciones con fondo propio: translúcidas para que el fondo animado se vea */
@@ -461,14 +471,3 @@ main, .footer { position: relative; z-index: 1; }
 .process, .process.is-horizontal .process__sticky { background: rgba(25, 25, 25, .78); }
 .solutions { background: rgba(25, 25, 25, .78); }
 .benefits { background: rgba(139, 163, 199, .8); }
-
-/* Clientes */
-.clients { padding-block: clamp(70px, 10vw, 130px); }
-.clients .section-head { margin-bottom: 40px; }
-.clients h2 { max-width: 18ch; font-size: clamp(2rem, 4.5vw, 3.6rem); }
-.clients__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; }
-.clients__item { display: grid; place-items: center; min-height: 120px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: rgba(244, 242, 236, .6); color: var(--muted); transition: border-color .3s, color .3s, transform .35s var(--ease); }
-.clients__item:hover { border-color: var(--text); color: var(--text); transform: translateY(-4px); }
-.clients__item span { font: 900 clamp(1.1rem, 2vw, 1.5rem)/1.1 var(--font-display); letter-spacing: -.025em; text-align: center; }
-.clients__item img { display: block; max-width: 100%; max-height: 52px; width: auto; object-fit: contain; filter: grayscale(1); opacity: .7; transition: filter .3s, opacity .3s; }
-.clients__item:hover img { filter: none; opacity: 1; }
