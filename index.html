@@ -62,7 +62,7 @@
 
   <div class="progress" id="progress"></div>
 
-  <div class="fx" id="fx" aria-hidden="true"><canvas id="fxCanvas"></canvas><div class="fx__grid"></div><div class="fx__grain"></div></div>
+  <div class="fx" id="fx" aria-hidden="true"><canvas id="fxCanvas"></canvas><div class="fx__grid"></div></div>
 
   <header class="header" id="header">
     <a class="brand" href="#main">
@@ -98,11 +98,15 @@
 
         <div class="shots" id="shots" aria-hidden="true">
           <figure class="shot shot--web mock mock--laptop" data-depth="14">
-            <div class="mock__screen" data-label="Ebenezer Pulidos"></div>
+            <div class="mock__screen" data-scroll="x" data-label="Ebenezer Pulidos">
+              <img src="assets/images/projects/EbenezerPulidos/ebenezerpulidos.png" alt="" width="2532" height="1332" decoding="async">
+            </div>
             <img class="mock__frame" src="assets/images/mockup-macbook.png" alt="" width="800" height="484">
           </figure>
           <figure class="shot shot--phone mock mock--phone" data-depth="-22">
-            <div class="mock__screen" data-label="Migaja"></div>
+            <div class="mock__screen" data-scroll="y" data-label="Migaja">
+              <img src="assets/images/projects/migaja/migaja.png" alt="" width="897" height="5406" decoding="async">
+            </div>
             <img class="mock__frame" src="assets/images/mockup-iphone.png" alt="" width="389" height="800">
           </figure>
         </div>
@@ -225,15 +229,16 @@
         </div>
 
         <article class="work">
-          <div class="work__media work__media--mock" data-curtain>
-            <!-- Para sumar la captura: <img src="assets/images/pulidos-quilmes.jpg" alt="Captura del sitio Ebenezer Pulidos" loading="lazy"> dentro de .mock__screen -->
+          <div class="work__media" data-curtain>
             <div class="mock mock--laptop">
-              <div class="mock__screen" data-label="Ebenezer Pulidos"></div>
+              <div class="mock__screen" data-scroll="x" data-label="Ebenezer Pulidos">
+                <img src="assets/images/projects/EbenezerPulidos/ebenezerpulidos.png" alt="Captura del sitio web de Ebenezer Pulidos" width="2532" height="1332" loading="lazy" decoding="async">
+              </div>
               <img class="mock__frame" src="assets/images/mockup-macbook.png" alt="" width="800" height="484" loading="lazy">
             </div>
           </div>
           <div class="work__info" data-reveal>
-            <span class="tag">Ebenezer Pulidos · SITIO WEB</span>
+            <span class="tag">EBENEZER PULIDOS · SITIO WEB</span>
             <h3>Ebenezer Pulidos</h3>
             <span class="work__type">Landing pages</span>
             <p>Desarrollo de una página web de presentación comercial para comunicar servicios y facilitar el contacto.</p>
@@ -242,10 +247,11 @@
         </article>
 
         <article class="work work--alt">
-          <div class="work__media work__media--mock" data-curtain>
-            <!-- Para sumar la captura: <img src="assets/images/migaja.jpg" alt="Captura de la aplicación Migaja" loading="lazy"> dentro de .mock__screen -->
+          <div class="work__media" data-curtain>
             <div class="mock mock--phone">
-              <div class="mock__screen" data-label="Migaja"></div>
+              <div class="mock__screen" data-scroll="y" data-label="Migaja">
+                <img src="assets/images/projects/migaja/migaja.png" alt="Captura de la aplicación Migaja" width="897" height="5406" loading="lazy" decoding="async">
+              </div>
               <img class="mock__frame" src="assets/images/mockup-iphone.png" alt="" width="389" height="800" loading="lazy">
             </div>
           </div>
@@ -265,7 +271,14 @@
           </div>
           <div class="others__grid">
             <article class="mini">
-              <div class="mini__media" data-label="Nivel Pulidos"></div>
+              <div class="mini__media">
+                <div class="mock mock--laptop">
+                  <div class="mock__screen" data-scroll="y" data-label="Nivel Pulidos">
+                    <img src="assets/images/projects/NivelPulidos/nivelpulidos.png" alt="Captura del sitio web de Nivel Pulidos" width="2561" height="8596" loading="lazy" decoding="async">
+                  </div>
+                  <img class="mock__frame" src="assets/images/mockup-macbook.png" alt="" width="800" height="484" loading="lazy">
+                </div>
+              </div>
               <span class="work__type">Landing pages</span>
               <h4>Nivel Pulidos</h4>
               <p>Desarrollo de una página web de presentación comercial para comunicar servicios y facilitar el contacto.</p>
@@ -275,7 +288,6 @@
         </div>
       </div>
     </section>
-
 
     <section class="section plans" id="planes">
       <div class="wrap">
@@ -390,7 +402,7 @@
           <button type="button" class="drawer__close" data-close>Cerrar</button>
           <svg class="ico ico--big" aria-hidden="true"><use href="#i-tools"/></svg>
           <h3 id="title-medida">Desarrollo a medida</h3>
-          <span class="plan__price">A cotizar</span>
+          <p class="plan__price">A cotizar</p>
           <p class="drawer__note">Pago en pesos argentinos</p>
           <p>Para proyectos que requieren una arquitectura, lógica de negocio o conjunto de funcionalidades que no encaja en una solución estándar.</p>
           <div class="drawer__body">
