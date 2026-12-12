@@ -164,13 +164,6 @@
       $('#processLine').style.transform = 'scaleX(' + p + ')';
     }
 
-    $$('.work__media').forEach(function (box) {
-      var r = box.getBoundingClientRect(), img = $('img:not(.mock__frame)', box);
-      if (!img || box.classList.contains('work__media--mock') || r.bottom < 0 || r.top > vh) return;
-      var k = (r.top + r.height / 2 - vh / 2) / vh;
-      img.style.transform = 'translate3d(0,' + clamp(k * -50, -r.height * 0.07, r.height * 0.07) + 'px,0)';
-    });
-
     sols.forEach(function (card, i) {
       var next = sols[i + 1];
       if (!next) { card.style.transform = ''; return; }
@@ -236,7 +229,107 @@
     }, { threshold: 0.2 }).observe($('#morph'));
   }
 
-  $$('.work__media img:not(.mock__frame), .mock__screen img, .mini__media img').forEach(function (img) {
+  var viewers = [], viewRaf = 0, viewLast = 0;
+
+  function Viewer(el) {
+    var self = this;
+    var img = el.querySelector('img');
+    var axis = el.getAttribute('data-scroll') === 'x' ? 'x' : 'y';
+    var pos = 0, max = 0, dir = 1, wait = 1.2, target = 0, hover = false;
+    this.visible = false;
+
+    function measure() {
+      max = axis === 'y' ? img.offsetHeight - el.clientHeight : img.offsetWidth - el.clientWidth;
+      if (max < 0) max = 0;
+      pos = clamp(pos, 0, max);
+    }
+
+    function apply() {
+      var v = Math.round(-pos * 10) / 10;
+      img.style.transform = axis === 'y' ? 'translate3d(0,' + v + 'px,0)' : 'translate3d(' + v + 'px,0,0)';
+    }
+
+    this.step = function (dt) {
+      if (max <= 1) { apply(); return; }
+      if (hover) {
+        pos += (target - pos) * (1 - Math.exp(-dt * 7));
+      } else if (axis === 'x') {
+        pos += (0 - pos) * (1 - Math.exp(-dt * 3));
+      } else if (!reduce) {
+        if (wait > 0) {
+          wait -= dt;
+        } else {
+          var speed = clamp(max / 16, 34, 150);
+          var edge = dir > 0 ? max - pos : pos;
+          pos += dir * speed * clamp(edge / 120, 0.22, 1) * dt;
+          if (pos >= max) { pos = max; dir = -1; wait = 1.4; }
+          else if (pos <= 0) { pos = 0; dir = 1; wait = 1.4; }
+        }
+      }
+      apply();
+    };
+
+    el.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'touch') hover = true;
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = el.getBoundingClientRect();
+      var k = axis === 'y' ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
+      target = clamp((k - 0.1) / 0.8, 0, 1) * max;
+      hover = true;
+      kickViewers();
+    });
+    el.addEventListener('pointerleave', function () {
+      hover = false;
+      wait = 0.5;
+      dir = pos > max / 2 ? -1 : 1;
+    });
+
+    if (img.complete) measure(); else img.addEventListener('load', measure);
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(el);
+    window.addEventListener('resize', measure);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        self.visible = entries[entries.length - 1].isIntersecting;
+        if (self.visible) kickViewers();
+      }, { threshold: 0.05 }).observe(el);
+    } else {
+      self.visible = true;
+    }
+  }
+
+  function viewLoop(now) {
+    var dt = Math.min((now - viewLast) / 1000, 0.05), any = false;
+    viewLast = now;
+    viewers.forEach(function (v) {
+      if (v.visible) { v.step(dt); any = true; }
+    });
+    viewRaf = any && !document.hidden ? requestAnimationFrame(viewLoop) : 0;
+  }
+
+  function kickViewers() {
+    if (viewRaf) return;
+    viewLast = performance.now();
+    viewRaf = requestAnimationFrame(viewLoop);
+  }
+
+  document.addEventListener('visibilitychange', kickViewers);
+  $$('[data-scroll]').forEach(function (el) { viewers.push(new Viewer(el)); });
+
+  var ART = ['01-sitios-web', '02-landing-pages', '03-tiendas-online', '04-delivery', '05-aplicaciones-web', '06-sistemas-de-gestion', '07-desarrollo-a-medida'];
+  $$('.sol').forEach(function (card, i) {
+    var url = 'assets/images/soluciones/' + ART[i] + '.webp';
+    var im = new Image();
+    im.onload = function () {
+      card.style.setProperty('--art', 'url("' + im.src + '")');
+      card.classList.add('has-art');
+      window.dispatchEvent(new Event('resize'));
+    };
+    im.src = url;
+  });
+
+  $$('.mock__screen img').forEach(function (img) {
     var hide = function () { img.style.display = 'none'; };
     img.addEventListener('error', hide);
     if (img.complete && !img.naturalWidth && img.getAttribute('loading') !== 'lazy') hide();
@@ -256,9 +349,6 @@
         el.style.setProperty('--ly', (e.clientY - r.top) + 'px');
       });
     });
-  }
-
-  if (!reduce) {
     $('.hero').addEventListener('pointermove', function (e) {
       var x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
       $$('.shot').forEach(function (el) {
@@ -355,7 +445,6 @@
   });
 })();
 
-/* Fondo global: curvas de nivel (marching squares) con ondas suaves que siguen al mouse */
 (function () {
   'use strict';
   var fx = document.getElementById('fx'), cv = document.getElementById('fxCanvas');
@@ -363,7 +452,6 @@
   var ctx = cv.getContext('2d');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Ruido Perlin 3D
   var P = new Uint8Array(512), perm = [], i;
   for (i = 0; i < 256; i++) perm[i] = i;
   for (i = 255; i > 0; i--) { var r = Math.floor(Math.abs(Math.sin(i * 91.7) * 10000)) % (i + 1), t = perm[i]; perm[i] = perm[r]; perm[r] = t; }
@@ -382,7 +470,7 @@
 
   var W, H, dpr, cell, cols, rows, field;
   var mx = 0, my = 0, tx = 0, ty = 0, amp = 0, ampTarget = 0, scrollY = 0, running = true, idleTimer;
-  var STEP = 0.14, MIN = -1.4, EVERY = 4; // separación entre curvas y frecuencia de las curvas maestras
+  var STEP = 0.14, MIN = -1.4, EVERY = 4;
   var COLOR = '139,163,199';
 
   function size() {
