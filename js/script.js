@@ -329,7 +329,7 @@
     im.src = url;
   });
 
-  $$('.mock__screen img').forEach(function (img) {
+  $$('[data-scroll] img').forEach(function (img) {
     var hide = function () { img.style.display = 'none'; };
     img.addEventListener('error', hide);
     if (img.complete && !img.naturalWidth && img.getAttribute('loading') !== 'lazy') hide();
@@ -342,7 +342,7 @@
   });
 
   if (!reduce) {
-    $$('.card, .step, .mini').forEach(function (el) {
+    $$('.card, .step, .pcard').forEach(function (el) {
       el.addEventListener('pointermove', function (e) {
         var r = el.getBoundingClientRect();
         el.style.setProperty('--lx', (e.clientX - r.left) + 'px');
@@ -447,8 +447,8 @@
 
 (function () {
   'use strict';
-  var fx = document.getElementById('fx'), cv = document.getElementById('fxCanvas');
-  if (!fx || !cv || !cv.getContext) return;
+  var cv = document.getElementById('fxCanvas');
+  if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -470,7 +470,7 @@
 
   var W, H, dpr, cell, cols, rows, field;
   var mx = 0, my = 0, tx = 0, ty = 0, amp = 0, ampTarget = 0, scrollY = 0, running = true, idleTimer;
-  var STEP = 0.14, MIN = -1.4, EVERY = 4;
+  var STEP = 0.16, MIN = -1.28, EVERY = 5;
   var COLOR = '139,163,199';
 
   function size() {
@@ -478,22 +478,22 @@
     W = window.innerWidth; H = window.innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cell = W < 700 ? 20 : 18;
+    cell = W < 700 ? 16 : 12;
     cols = Math.ceil(W / cell) + 1; rows = Math.ceil(H / cell) + 1;
     field = new Float32Array((cols + 1) * (rows + 1));
     draw(performance.now());
   }
 
   function draw(now) {
-    var t = now * 0.00003, off = scrollY * 0.15, n = cols + 1, c, r, k;
-    var rip = amp * 0.6;
+    var t = now * 0.000025, off = scrollY * 0.15, n = cols + 1, c, r, k;
+    var bump = amp * 0.55;
     for (r = 0; r <= rows; r++) {
       for (c = 0; c <= cols; c++) {
         var x = c * cell, y = r * cell;
-        var v = noise(x * 0.0024, (y + off) * 0.0024, t) * 0.95 + noise(x * 0.0068, (y + off) * 0.0068, t * 1.6) * 0.22;
-        if (rip > 0.001) {
-          var dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
-          v += rip * Math.exp(-d2 / 42000) * Math.cos(Math.sqrt(d2) * 0.034 - now * 0.0011);
+        var v = noise(x * 0.0021, (y + off) * 0.0021, t);
+        if (bump > 0.001) {
+          var dx = x - mx, dy = y - my;
+          v += bump * Math.exp(-(dx * dx + dy * dy) / 52000);
         }
         field[r * n + c] = v;
       }
@@ -528,22 +528,22 @@
     }
     ctx.clearRect(0, 0, W, H);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + COLOR + ',.30)'; ctx.stroke(minor);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(' + COLOR + ',.62)'; ctx.stroke(major);
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + COLOR + ',.26)'; ctx.stroke(minor);
+    ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(' + COLOR + ',.5)'; ctx.stroke(major);
   }
 
   function frame(now) {
     if (!running) return;
-    mx += (tx - mx) * 0.14; my += (ty - my) * 0.14;
+    mx += (tx - mx) * 0.1; my += (ty - my) * 0.1;
     amp += (ampTarget - amp) * 0.05;
     draw(now);
     requestAnimationFrame(frame);
   }
 
   function wake() {
-    ampTarget = 1; fx.classList.remove('is-idle');
+    ampTarget = 1;
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(function () { ampTarget = 0; fx.classList.add('is-idle'); }, 2200);
+    idleTimer = setTimeout(function () { ampTarget = 0; }, 2200);
   }
 
   window.addEventListener('resize', function () { clearTimeout(size.t); size.t = setTimeout(size, 120); });
@@ -552,8 +552,6 @@
     if (e.pointerType === 'touch') return;
     if (amp < 0.02 && ampTarget === 0) { mx = tx = e.clientX; my = ty = e.clientY; }
     tx = e.clientX; ty = e.clientY;
-    fx.style.setProperty('--gx', e.clientX + 'px');
-    fx.style.setProperty('--gy', e.clientY + 'px');
     if (!reduce) wake();
   }, { passive: true });
   document.addEventListener('visibilitychange', function () {
@@ -561,7 +559,6 @@
     if (running && !reduce) requestAnimationFrame(frame);
   });
 
-  fx.classList.add('is-idle');
   size();
   if (!reduce) requestAnimationFrame(frame);
 })();
