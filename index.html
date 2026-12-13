@@ -62,7 +62,7 @@
 
   <div class="progress" id="progress"></div>
 
-  <div class="fx" id="fx" aria-hidden="true"><canvas id="fxCanvas"></canvas><div class="fx__grid"></div></div>
+  <div class="fx" id="fx" aria-hidden="true"><canvas id="fxCanvas"></canvas></div>
 
   <header class="header" id="header">
     <a class="brand" href="#main">
@@ -228,63 +228,45 @@
           <p data-reveal>Cada trabajo parte de una necesidad concreta.</p>
         </div>
 
-        <article class="work">
-          <div class="work__media" data-curtain>
-            <div class="mock mock--laptop">
-              <div class="mock__screen" data-scroll="x" data-label="Ebenezer Pulidos">
+        <div class="projects__grid">
+          <article class="pcard" data-reveal>
+            <div class="pcard__media" data-curtain>
+              <div class="pcard__view" data-scroll="x">
                 <img src="assets/images/projects/EbenezerPulidos/ebenezerpulidos.png" alt="Captura del sitio web de Ebenezer Pulidos" width="2532" height="1332" loading="lazy" decoding="async">
               </div>
-              <img class="mock__frame" src="assets/images/mockup-macbook.png" alt="" width="800" height="484" loading="lazy">
             </div>
-          </div>
-          <div class="work__info" data-reveal>
             <span class="tag">EBENEZER PULIDOS · SITIO WEB</span>
             <h3>Ebenezer Pulidos</h3>
-            <span class="work__type">Landing pages</span>
+            <span class="pcard__type">Landing pages</span>
             <p>Desarrollo de una página web de presentación comercial para comunicar servicios y facilitar el contacto.</p>
             <a class="link" href="#contacto">Consultar proyecto</a>
-          </div>
-        </article>
+          </article>
 
-        <article class="work work--alt">
-          <div class="work__media" data-curtain>
-            <div class="mock mock--phone">
-              <div class="mock__screen" data-scroll="y" data-label="Migaja">
+          <article class="pcard" data-reveal>
+            <div class="pcard__media pcard__media--accent" data-curtain>
+              <div class="pcard__view pcard__view--phone" data-scroll="y">
                 <img src="assets/images/projects/migaja/migaja.png" alt="Captura de la aplicación Migaja" width="897" height="5406" loading="lazy" decoding="async">
               </div>
-              <img class="mock__frame" src="assets/images/mockup-iphone.png" alt="" width="389" height="800" loading="lazy">
             </div>
-          </div>
-          <div class="work__info" data-reveal>
             <span class="tag">MIGAJA.COM · 2026</span>
             <h3>Migaja</h3>
-            <span class="work__type">Aplicaciones web / Sistemas de gestión y pedidos</span>
+            <span class="pcard__type">Aplicaciones web / Sistemas de gestión y pedidos</span>
             <p>Aplicación web para gestionar la presentación de productos y el flujo de pedidos, con integraciones y automatizaciones.</p>
             <a class="link" href="#contacto">Consultar proyecto</a>
-          </div>
-        </article>
+          </article>
 
-        <div class="others" data-reveal>
-          <div class="others__head">
-            <h3>Más proyectos</h3>
-            <span class="tag">Compilación</span>
-          </div>
-          <div class="others__grid">
-            <article class="mini">
-              <div class="mini__media">
-                <div class="mock mock--laptop">
-                  <div class="mock__screen" data-scroll="y" data-label="Nivel Pulidos">
-                    <img src="assets/images/projects/NivelPulidos/nivelpulidos.png" alt="Captura del sitio web de Nivel Pulidos" width="2561" height="8596" loading="lazy" decoding="async">
-                  </div>
-                  <img class="mock__frame" src="assets/images/mockup-macbook.png" alt="" width="800" height="484" loading="lazy">
-                </div>
+          <article class="pcard" data-reveal>
+            <div class="pcard__media" data-curtain>
+              <div class="pcard__view" data-scroll="y">
+                <img src="assets/images/projects/NivelPulidos/nivelpulidos.png" alt="Captura del sitio web de Nivel Pulidos" width="2561" height="8596" loading="lazy" decoding="async">
               </div>
-              <span class="work__type">Landing pages</span>
-              <h4>Nivel Pulidos</h4>
-              <p>Desarrollo de una página web de presentación comercial para comunicar servicios y facilitar el contacto.</p>
-              <a class="link" href="#contacto">Consultar proyecto</a>
-            </article>
-          </div>
+            </div>
+            <span class="tag">NIVEL PULIDOS · SITIO WEB</span>
+            <h3>Nivel Pulidos</h3>
+            <span class="pcard__type">Landing pages</span>
+            <p>Desarrollo de una página web de presentación comercial para comunicar servicios y facilitar el contacto.</p>
+            <a class="link" href="#contacto">Consultar proyecto</a>
+          </article>
         </div>
       </div>
     </section>
