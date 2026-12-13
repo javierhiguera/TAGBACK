@@ -234,36 +234,31 @@
   function Viewer(el) {
     var self = this;
     var img = el.querySelector('img');
-    var axis = el.getAttribute('data-scroll') === 'x' ? 'x' : 'y';
-    var pos = 0, max = 0, dir = 1, wait = 1.2, target = 0, hover = false;
+    var pos = 0, max = 0, dir = 1, wait = 2.4, target = 0, hover = false;
     this.visible = false;
 
     function measure() {
-      max = axis === 'y' ? img.offsetHeight - el.clientHeight : img.offsetWidth - el.clientWidth;
-      if (max < 0) max = 0;
+      max = Math.max(0, img.offsetHeight - el.clientHeight);
       pos = clamp(pos, 0, max);
     }
 
     function apply() {
-      var v = Math.round(-pos * 10) / 10;
-      img.style.transform = axis === 'y' ? 'translate3d(0,' + v + 'px,0)' : 'translate3d(' + v + 'px,0,0)';
+      img.style.transform = 'translate3d(0,' + (Math.round(-pos * 10) / 10) + 'px,0)';
     }
 
     this.step = function (dt) {
       if (max <= 1) { apply(); return; }
       if (hover) {
-        pos += (target - pos) * (1 - Math.exp(-dt * 7));
-      } else if (axis === 'x') {
-        pos += (0 - pos) * (1 - Math.exp(-dt * 3));
+        pos += (target - pos) * (1 - Math.exp(-dt * 3));
       } else if (!reduce) {
         if (wait > 0) {
           wait -= dt;
         } else {
-          var speed = clamp(max / 16, 34, 150);
+          var speed = clamp(max / 45, 12, 36);
           var edge = dir > 0 ? max - pos : pos;
-          pos += dir * speed * clamp(edge / 120, 0.22, 1) * dt;
-          if (pos >= max) { pos = max; dir = -1; wait = 1.4; }
-          else if (pos <= 0) { pos = 0; dir = 1; wait = 1.4; }
+          pos += dir * speed * clamp(edge / 160, 0.2, 1) * dt;
+          if (pos >= max) { pos = max; dir = -1; wait = 2.6; }
+          else if (pos <= 0) { pos = 0; dir = 1; wait = 2.6; }
         }
       }
       apply();
@@ -275,14 +270,13 @@
     el.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') return;
       var r = el.getBoundingClientRect();
-      var k = axis === 'y' ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
-      target = clamp((k - 0.1) / 0.8, 0, 1) * max;
+      target = clamp(((e.clientY - r.top) / r.height - 0.1) / 0.8, 0, 1) * max;
       hover = true;
       kickViewers();
     });
     el.addEventListener('pointerleave', function () {
       hover = false;
-      wait = 0.5;
+      wait = 1.2;
       dir = pos > max / 2 ? -1 : 1;
     });
 
@@ -317,6 +311,16 @@
   document.addEventListener('visibilitychange', kickViewers);
   $$('[data-scroll]').forEach(function (el) { viewers.push(new Viewer(el)); });
 
+  var cards = $$('.pcard');
+  function openCard(card) {
+    cards.forEach(function (c) { c.classList.toggle('is-open', c === card); });
+  }
+  cards.forEach(function (card) {
+    card.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') openCard(card); });
+    card.addEventListener('focusin', function () { openCard(card); });
+    card.addEventListener('click', function () { openCard(card); });
+  });
+
   var ART = ['01-sitios-web', '02-landing-pages', '03-tiendas-online', '04-delivery', '05-aplicaciones-web', '06-sistemas-de-gestion', '07-desarrollo-a-medida'];
   $$('.sol').forEach(function (card, i) {
     var url = 'assets/images/soluciones/' + ART[i] + '.webp';
@@ -329,7 +333,7 @@
     im.src = url;
   });
 
-  $$('[data-scroll] img').forEach(function (img) {
+  $$('.mock__screen img, .pcard__view img').forEach(function (img) {
     var hide = function () { img.style.display = 'none'; };
     img.addEventListener('error', hide);
     if (img.complete && !img.naturalWidth && img.getAttribute('loading') !== 'lazy') hide();
