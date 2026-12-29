@@ -13,7 +13,272 @@
         const $ = (selector, root = document) => root.querySelector(selector);
         const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
         const mobileMenuQuery = window.matchMedia("(max-width: 780px)");
+
+        /* =====================================================
+           ESCENA 3D CONTINUA — OBJETO PROPIO POR SECCIÓN
+           ===================================================== */
+        const journeyCanvas = $("#journey-canvas");
+        const THREE = window.THREE;
+
+        if (journeyCanvas && THREE) {
+            const renderer = new THREE.WebGLRenderer({
+                canvas: journeyCanvas,
+                alpha: true,
+                antialias: true,
+                powerPreference: "low-power"
+            });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.05;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, .1, 100);
+            camera.position.set(0, 0, 10);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 1.45));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+            keyLight.position.set(-3, 5, 8);
+            scene.add(keyLight);
+            const coolLight = new THREE.PointLight(0x9bafbe, 32, 18);
+            coolLight.position.set(4, 2, 5);
+            scene.add(coolLight);
+            const deepLight = new THREE.PointLight(0x263b50, 24, 16);
+            deepLight.position.set(-4, -3, 3);
+            scene.add(deepLight);
+
+            const palette = {
+                deep: 0x263b50,
+                steel: 0x607c91,
+                mist: 0x9bafbe,
+                pale: 0xd6dee3,
+                warm: 0xf7f5f0
+            };
+            const materials = {
+                deep: new THREE.MeshPhysicalMaterial({ color: palette.deep, metalness: .32, roughness: .28, clearcoat: .65, transparent: true, opacity: 1 }),
+                steel: new THREE.MeshPhysicalMaterial({ color: palette.steel, metalness: .38, roughness: .24, clearcoat: .8, transparent: true, opacity: 1 }),
+                mist: new THREE.MeshPhysicalMaterial({ color: palette.mist, metalness: .18, roughness: .2, transmission: .12, transparent: true, opacity: 1 }),
+                pale: new THREE.MeshPhysicalMaterial({ color: palette.pale, metalness: .12, roughness: .3, transparent: true, opacity: 1 }),
+                warm: new THREE.MeshPhysicalMaterial({ color: palette.warm, metalness: .08, roughness: .22, transparent: true, opacity: 1 })
+            };
+            const edgeMaterial = new THREE.LineBasicMaterial({ color: palette.mist, transparent: true, opacity: .65 });
+            const stageNames = [".hero", "#servicios", "#soluciones", "#beneficios", "#trabajos", "#proceso", "#planes", "#faq", "#contacto"];
+            const stageSections = stageNames.map((selector) => $(selector)).filter(Boolean);
+            const stages = [];
+
+            const addMesh = (group, geometry, material, position = [0, 0, 0], rotation = [0, 0, 0]) => {
+                const mesh = new THREE.Mesh(geometry, material.clone());
+                mesh.position.set(...position);
+                mesh.rotation.set(...rotation);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                group.add(mesh);
+                return mesh;
+            };
+
+            const addEdge = (group, a, b, radius = .018, material = edgeMaterial) => {
+                const start = new THREE.Vector3(...a);
+                const end = new THREE.Vector3(...b);
+                const direction = new THREE.Vector3().subVectors(end, start);
+                const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, direction.length(), 8), material.clone());
+                mesh.position.copy(start).add(end).multiplyScalar(.5);
+                mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+                group.add(mesh);
+                return mesh;
+            };
+
+            const makeStage = (builder) => {
+                const group = new THREE.Group();
+                builder(group);
+                group.traverse((object) => {
+                    if (!object.isMesh && !object.isLine) return;
+                    object.userData.baseOpacity = object.material.opacity;
+                    object.userData.baseScale = object.scale.clone();
+                });
+                scene.add(group);
+                stages.push(group);
+            };
+
+            /* Hero: una idea toma forma. */
+            makeStage((g) => {
+                addMesh(g, new THREE.IcosahedronGeometry(.88, 3), materials.steel);
+                addMesh(g, new THREE.TorusGeometry(1.22, .025, 12, 100), materials.mist, [0, 0, 0], [.75, .3, .2]);
+                addMesh(g, new THREE.TorusGeometry(1.48, .012, 8, 100), materials.pale, [0, 0, 0], [.2, .8, -.35]);
+                [[1.65,.35,.15],[-1.35,.85,-.3],[.2,-1.55,.2]].forEach((p, i) => addMesh(g, new THREE.SphereGeometry(.09 + i * .025, 20, 16), materials.warm, p));
+            });
+
+            /* Servicios: módulos funcionales diferenciados. */
+            makeStage((g) => {
+                const dims = [[.72,.72,.72], [.72,.48,.72], [.72,.9,.72]];
+                dims.forEach((d, i) => {
+                    addMesh(g, new THREE.BoxGeometry(...d), [materials.steel, materials.mist, materials.deep][i], [(i - 1) * 1.05, (i % 2 ? .2 : -.12), 0], [.15, i * .22, .08]);
+                    addMesh(g, new THREE.EdgesGeometry(new THREE.BoxGeometry(...d)), new THREE.LineBasicMaterial({ color: palette.warm, transparent: true, opacity: .55 }), [(i - 1) * 1.05, (i % 2 ? .2 : -.12), 0]);
+                });
+            });
+
+            /* Soluciones: nodos que se conectan. */
+            makeStage((g) => {
+                const pts = [[0,0,0],[-1.35,.75,0],[1.35,.75,0],[-1.1,-.9,.15],[1.15,-.95,-.1],[0,1.55,-.25]];
+                pts.slice(1).forEach((p) => addEdge(g, pts[0], p, .022));
+                pts.forEach((p, i) => addMesh(g, new THREE.SphereGeometry(i === 0 ? .38 : .22, 32, 24), i === 0 ? materials.deep : (i % 2 ? materials.mist : materials.steel), p));
+            });
+
+            /* Beneficios: un núcleo protegido y estable. */
+            makeStage((g) => {
+                addMesh(g, new THREE.DodecahedronGeometry(.9, 0), materials.steel, [0,0,0], [.25,.4,.1]);
+                addMesh(g, new THREE.TorusGeometry(1.25, .035, 12, 96), materials.warm, [0,0,0], [Math.PI/2,.2,.3]);
+                addMesh(g, new THREE.TorusGeometry(1.5, .018, 8, 96), materials.mist, [0,0,0], [.7,.3,.8]);
+            });
+
+            /* Proyectos: dos volúmenes tipo marco, sin tocar sus imágenes. */
+            makeStage((g) => {
+                [-.82,.82].forEach((x, i) => {
+                    const frame = new THREE.BoxGeometry(1.18, 1.55, .12);
+                    addMesh(g, frame, i ? materials.deep : materials.steel, [x,0,0], [0, i ? -.12 : .12, 0]);
+                    addMesh(g, new THREE.BoxGeometry(.92,1.28,.035), i ? materials.mist : materials.pale, [x,0,.09], [0, i ? -.12 : .12, 0]);
+                    addMesh(g, new THREE.BoxGeometry(.65,.055,.04), materials.warm, [x,-.48,.14]);
+                    addMesh(g, new THREE.BoxGeometry(.48,.045,.04), materials.steel, [x,-.62,.14]);
+                });
+            });
+
+            /* Proceso: cinco pasos conectados y ensamblados. */
+            makeStage((g) => {
+                const pts = [[-1.65,0,0],[-.82,.42,0],[0,0,0],[.82,.42,0],[1.65,0,0]];
+                for (let i = 0; i < pts.length - 1; i++) addEdge(g, pts[i], pts[i + 1], .025);
+                pts.forEach((p, i) => {
+                    addMesh(g, new THREE.BoxGeometry(.48,.48,.48), [materials.deep,materials.steel,materials.mist,materials.pale,materials.warm][i], p, [.2 * i,.25 * i,.08]);
+                });
+            });
+
+            /* Planes: bloques de distinto alcance. */
+            makeStage((g) => {
+                const heights = [.65,1.05,1.45,1.85];
+                heights.forEach((h, i) => {
+                    addMesh(g, new THREE.BoxGeometry(.62,h,.62), [materials.deep,materials.steel,materials.mist,materials.pale][i], [(i - 1.5) * .78,(h - 1) * .2,0], [0,.12 * i,0]);
+                });
+            });
+
+            /* FAQ: intercambio de información. */
+            makeStage((g) => {
+                addMesh(g, new THREE.BoxGeometry(1.5,.82,.22), materials.steel, [-.58,.35,0], [0,0,.08]);
+                addMesh(g, new THREE.ConeGeometry(.2,.32,4), materials.steel, [-1.05,-.22,.02], [0,0,.65]);
+                addMesh(g, new THREE.BoxGeometry(1.35,.72,.2), materials.deep, [.72,-.42,-.15], [0,0,-.08]);
+                addMesh(g, new THREE.ConeGeometry(.18,.3,4), materials.deep, [1.18,-.88,-.12], [0,0,-.65]);
+                [-.9,-.58,-.26].forEach((x) => addMesh(g, new THREE.SphereGeometry(.055,16,12), materials.warm, [x,.35,.15]));
+                [.38,.68,.98].forEach((x) => addMesh(g, new THREE.SphereGeometry(.05,16,12), materials.mist, [x,-.42,0]));
+            });
+
+            /* Contacto: dos extremos que se encuentran en un punto común. */
+            makeStage((g) => {
+                addMesh(g, new THREE.TorusGeometry(1.12,.075,16,96), materials.steel, [0,0,0], [.55,.2,.15]);
+                addMesh(g, new THREE.SphereGeometry(.34,32,24), materials.warm, [0,0,.12]);
+                const pts = [[-1.65,.65,0],[1.65,.65,0],[-1.65,-.65,0],[1.65,-.65,0]];
+                pts.forEach((p, i) => {
+                    addEdge(g, p, [0,0,0], .022);
+                    addMesh(g, new THREE.SphereGeometry(.16,24,18), i % 2 ? materials.mist : materials.deep, p);
+                });
+            });
+
+            /* Eje de conexión: nodos discretos entre las etapas, no cintas. */
+            const spinePoints = [];
+            for (let i = 0; i < 9; i++) spinePoints.push(new THREE.Vector3(-2.1 + i * .52, Math.sin(i * .72) * .34, -1.1));
+            const spineGroup = new THREE.Group();
+            const spine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(spinePoints), new THREE.LineBasicMaterial({ color: palette.mist, transparent: true, opacity: .22 }));
+            spineGroup.add(spine);
+            spinePoints.forEach((point) => addMesh(spineGroup, new THREE.SphereGeometry(.035,12,10), materials.mist, point.toArray()));
+            scene.add(spineGroup);
+
+            const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+            const getJourneyProgress = () => {
+                const marker = window.scrollY + window.innerHeight * .52;
+                if (stageSections.length < 2) return 0;
+                for (let i = 0; i < stageSections.length - 1; i++) {
+                    const currentTop = stageSections[i].getBoundingClientRect().top + window.scrollY;
+                    const nextTop = stageSections[i + 1].getBoundingClientRect().top + window.scrollY;
+                    if (marker >= currentTop && marker < nextTop) return i + clamp((marker - currentTop) / Math.max(1, nextTop - currentTop), 0, 1);
+                }
+                return marker < stageSections[0].offsetTop ? 0 : stageSections.length - 1;
+            };
+
+            let frameId = 0;
+            let lastTime = 0;
+            let visible = !document.hidden;
+            let journeyProgress = getJourneyProgress();
+            const resizeJourney = () => {
+                const width = window.innerWidth;
+                const height = window.innerHeight;
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 780 ? 1.15 : 1.6));
+                renderer.setSize(width, height, false);
+                camera.aspect = width / height;
+                camera.position.x = width < 780 ? 0 : .25;
+                camera.position.y = width < 780 ? .15 : 0;
+                camera.fov = width < 780 ? 43 : 34;
+                camera.updateProjectionMatrix();
+                stages.forEach((group) => {
+                    group.position.x = width < 780 ? 0 : 1.75;
+                    group.position.y = width < 780 ? -1.45 : 0;
+                    group.scale.setScalar(width < 780 ? .64 : 1);
+                });
+                spineGroup.position.x = width < 780 ? 0 : 1.75;
+                spineGroup.position.y = width < 780 ? -1.45 : 0;
+            };
+
+            const renderJourney = (time) => {
+                frameId = 0;
+                if (!visible || document.hidden) return;
+                const seconds = time * .001;
+                const targetProgress = getJourneyProgress();
+                journeyProgress += (targetProgress - journeyProgress) * .055;
+                stages.forEach((group, index) => {
+                    const distance = Math.abs(journeyProgress - index);
+                    const strength = clamp(1 - distance, 0, 1);
+                    const fade = .035 + strength * .92;
+                    group.visible = distance < 1.45;
+                    group.traverse((object) => {
+                        if (!object.isMesh && !object.isLine) return;
+                        const base = object.userData.baseOpacity ?? 1;
+                        object.material.opacity = base * fade;
+                    });
+                    const targetScale = .78 + strength * .22;
+                    group.scale.setScalar((window.innerWidth < 780 ? .64 : 1) * targetScale);
+                    group.rotation.y = Math.sin(seconds * .32 + index * .7) * .16 + (journeyProgress - index) * .22;
+                    group.rotation.x = Math.cos(seconds * .24 + index) * .07;
+                    group.position.z = Math.sin(seconds * .5 + index) * .12;
+                });
+                spineGroup.rotation.z = Math.sin(seconds * .18) * .025;
+                coolLight.position.x = 3.6 + Math.sin(seconds * .35) * .55;
+                renderer.render(scene, camera);
+                if (!reducedMotion) frameId = window.requestAnimationFrame(renderJourney);
+            };
+
+            const startJourney = () => {
+                if (!frameId && visible && !document.hidden) frameId = window.requestAnimationFrame(renderJourney);
+            };
+            const stopJourney = () => {
+                if (frameId) window.cancelAnimationFrame(frameId);
+                frameId = 0;
+            };
+            window.addEventListener("resize", resizeJourney, { passive: true });
+            window.addEventListener("scroll", () => {
+                journeyProgress = getJourneyProgress();
+                if (reducedMotion) startJourney();
+            }, { passive: true });
+            document.addEventListener("visibilitychange", () => {
+                visible = !document.hidden;
+                if (visible) startJourney();
+                else stopJourney();
+            });
+            resizeJourney();
+            if (reducedMotion) {
+                stages.forEach((group, index) => { group.visible = index === 0; });
+                renderer.render(scene, camera);
+            } else {
+                startJourney();
+            }
+        }
 
         const canvas = $("#neural-canvas");
 
@@ -517,111 +782,4 @@
             element.textContent = String(currentYear);
         });
     });
-})();
-
-
-/* TAGBACK — cintas 3D reales mediante WebGL. Escena decorativa, independiente del sitio. */
-(() => {
-  'use strict';
-  const canvas = document.getElementById('journey-canvas');
-  if (!canvas) return;
-  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
-  if (!gl) { canvas.hidden = true; return; }
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobile = matchMedia('(max-width: 700px)');
-  const vertex = `
-    attribute vec3 a_position;
-    attribute vec3 a_color;
-    varying vec3 v_color;
-    void main(){ gl_Position=vec4(a_position,1.0); v_color=a_color; }
-  `;
-  const fragment = `
-    precision mediump float;
-    varying vec3 v_color;
-    void main(){ gl_FragColor=vec4(v_color,0.88); }
-  `;
-  function shader(type, source){ const s=gl.createShader(type); gl.shaderSource(s,source); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ gl.deleteShader(s); return null; } return s; }
-  const vs=shader(gl.VERTEX_SHADER,vertex), fs=shader(gl.FRAGMENT_SHADER,fragment);
-  if(!vs||!fs){ canvas.hidden=true; return; }
-  const program=gl.createProgram(); gl.attachShader(program,vs); gl.attachShader(program,fs); gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){ canvas.hidden=true; return; }
-  gl.useProgram(program);
-  const pLoc=gl.getAttribLocation(program,'a_position'), cLoc=gl.getAttribLocation(program,'a_color');
-  const pBuffer=gl.createBuffer(), cBuffer=gl.createBuffer();
-  const ribbons=[
-    { phase:0.35, amp:1.12, width:0.43, twist:1.05, depth:0.0, tone:0.77 },
-    { phase:2.55, amp:1.48, width:0.31, twist:1.32, depth:-0.8, tone:0.58 },
-    { phase:4.35, amp:0.82, width:0.52, twist:0.88, depth:0.65, tone:0.68 }
-  ];
-  let width=1,height=1,dpr=1,scroll=window.scrollY||0,docHeight=1,raf=0,last=0,visible=true;
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  function resize(){
-    width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,mobile.matches?1.15:1.6);
-    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    canvas.style.width=width+'px';canvas.style.height=height+'px';gl.viewport(0,0,canvas.width,canvas.height);
-    docHeight=Math.max(document.documentElement.scrollHeight,height); schedule();
-  }
-  function project(x,y,z){
-    const camera=7.2, focal=2.55, scale=focal/(camera-z);
-    return [x*scale/(width/height), y*scale, clamp((z+2.0)/5.0,0,1)];
-  }
-  function makeRibbon(r, now, positions, colors){
-    const count=mobile.matches?74:112, across=12;
-    const start=scroll/Math.max(1,docHeight);
-    const drift=reduced?0:now*0.000025;
-    const total=docHeight/height;
-    const tBase=start*total;
-    const rows=[];
-    for(let i=0;i<=count;i++){
-      const local=i/count, pageT=tBase+(local-.5)*Math.min(1.65,Math.max(1.05,total>1?1.65:1.05));
-      const phase=pageT*Math.PI*2.15+r.phase+drift;
-      const y=((pageT*docHeight-scroll-height*.5)/height)*5.2;
-      const x=Math.sin(phase*.72)*r.amp + Math.sin(phase*.31+r.phase)*.34;
-      const z=Math.cos(phase*1.08)*1.28+r.depth;
-      const tangent=Math.cos(phase*.72)*.72;
-      const twist=phase*r.twist+Math.sin(phase*.48)*.52;
-      const row=[];
-      for(let j=0;j<=across;j++){
-        const s=j/across*2-1, half=r.width*(.84+.16*Math.sin(phase*1.7));
-        const wx=Math.cos(twist)*half*s;
-        const wz=Math.sin(twist)*half*s;
-        const px=x+wx, py=y+Math.sin(twist*1.25)*s*.13, pz=z+wz;
-        const clip=project(px,py,pz); row.push(clip);
-      }
-      rows.push({row,phase,z});
-    }
-    for(let i=0;i<count;i++){
-      const a=rows[i],b=rows[i+1];
-      for(let j=0;j<across;j++){
-        const v=[a.row[j],a.row[j+1],b.row[j+1],a.row[j],b.row[j+1],b.row[j]];
-        for(let k=0;k<6;k++){
-          const q=v[k], edge=(j/across), sideLight=.5+.5*Math.cos((edge-.5)*Math.PI*2);
-          const wave=.5+.5*Math.sin(a.phase*1.4+edge*5.4);
-          const light=clamp(.34+sideLight*.34+wave*.15+(q[2]*.12),.22,.9);
-          const base=r.tone*light;
-          positions.push(q[0],q[1],q[2]*.72-.35);
-          colors.push(base*.99,base*.96,base*.90);
-        }
-      }
-    }
-  }
-  function render(time){
-    raf=0;if(!visible||document.hidden)return;
-    const positions=[],colors=[];
-    ribbons.forEach(r=>makeRibbon(r,time,positions,colors));
-    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    gl.bindBuffer(gl.ARRAY_BUFFER,pBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(pLoc);gl.vertexAttribPointer(pLoc,3,gl.FLOAT,false,0,0);
-    gl.bindBuffer(gl.ARRAY_BUFFER,cBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(cLoc);gl.vertexAttribPointer(cLoc,3,gl.FLOAT,false,0,0);
-    gl.drawArrays(gl.TRIANGLES,0,positions.length/3);
-  }
-  function schedule(){if(!raf)raf=requestAnimationFrame(render);}
-  function onScroll(){scroll=window.scrollY||0;docHeight=Math.max(document.documentElement.scrollHeight,height);schedule();}
-  window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',resize,{passive:true});
-  mobile.addEventListener?.('change',resize);
-  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)schedule();});
-  if(!reduced){const animate=()=>{schedule();setTimeout(animate,50);};animate();}
-  resize();onScroll();
 })();
