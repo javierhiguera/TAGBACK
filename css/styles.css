@@ -1541,54 +1541,86 @@ img,svg {
 }
 
 
-/* TAGBACK — dirección visual marfil de referencia. Reglas originales preservadas. */
-:root {
-  --bg: #EAE2D5; --panel: #EAE2D5; --panel2: #D0C4B2;
-  --ink: #292823; --muted: #70695F; --line: rgba(41,40,35,.16);
-  --accent: #8B8172; --accent2: #B6A58F;
+/* =========================================================
+   TAGBACK — ESCENA 3D INMERSIVA POR SECCIÓN
+   ========================================================= */
+.journey-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
 }
-html, body { background: var(--bg); color: var(--ink); }
-body { overflow-x: clip; }
-.site-header { background: rgba(234,226,213,.91); border-color: var(--line); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.main-nav a, .footer-links a { color: var(--muted); }
-.main-nav a:hover, .footer-links a:hover { color: var(--ink); }
-.menu-toggle { border-color: var(--line); color: var(--ink); }
-.menu-toggle span { background: var(--ink); }
-.hero, .section, .services, .custom-solutions, .why, .work, .process, .plans, .faq { background: transparent; }
-.hero { border-color: var(--line); }
-.hero h1 em, .hero-content:before, .hero-lead:after, .section-title:before { color: var(--accent); }
-.hero-canvas-container:before, .hero-canvas-container:after { display: none; }
-.hero-canvas-container canvas { opacity: .10; }
-.section-title, .hero h1 { color: var(--ink); }
-.section-desc, .hero-lead { color: var(--muted); }
-.service-card, .solution-card, .benefit-item, .work-card, .process-item, .plan-card, .faq-item, .quote-form { border-color: var(--line); }
-.service-card, .solution-card, .benefit-item, .work-card, .plan-card { background: rgba(255,255,255,.22); }
-.service-card-title, .service-card.is-open .service-card-title, .work-card-name, .work-card-claim, .work-card-link { color: var(--ink); }
-.solution-icon, .benefit-icon, .work-card-header, .work-card-category { color: var(--accent); }
-/* No se sustituyen fondos, imágenes ni comportamiento de las tarjetas de proyectos. */
-.work-card-image { background-color: #D0C4B2; }
-.process { background: rgba(208,196,178,.18); }
-.faq-item summary, .process-item summary { color: var(--ink); }
-.faq-item p, .process-item p { color: var(--muted); }
-.contact { background: #D0C4B2; }
-.contact .section-title, .contact .section-desc { color: var(--ink); }
-.quote-form { background: rgba(234,226,213,.88); }
-.form-field input, .form-field select, .form-field textarea { background: rgba(255,255,255,.45); color: var(--ink); border-color: var(--line); }
-.form-field label, .form-field legend { color: var(--ink); }
-.pill span { border-color: var(--line); color: var(--ink); }
-.pill input:checked + span { background: var(--ink); color: var(--bg); }
-.button-primary { background: var(--ink); color: var(--bg); }
-.button-secondary { border-color: var(--ink); color: var(--ink); }
-.site-footer { background: #EAE2D5; color: var(--ink); border-top: 1px solid var(--line); }
-.site-footer .footer-links a, .site-footer .footer-contact-meta, .site-footer .footer-bottom { color: var(--muted); }
-.site-footer .footer-links strong, .site-footer .contact-meta-label { color: var(--accent); }
-.cookie-card { background: #292823; color: #EAE2D5; border: 1px solid rgba(41,40,35,.2); }
-.cookie-card p { color: rgba(234,226,213,.72); }
-.cookie-banner { z-index: 120; }
-.journey-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .72; }
-.site-header { position: sticky; top: 0; z-index: 100; }
-main, .site-footer { position: relative; z-index: 1; }
-.hero, .section { isolation: isolate; }
-.hero-grid, .section > .container { position: relative; z-index: 2; }
-@media (max-width: 780px) { .journey-canvas { opacity: .43; } }
-@media (prefers-reduced-motion: reduce) { .journey-canvas { opacity: .22; } }
+
+.journey-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .46;
+  mix-blend-mode: screen;
+}
+
+.site-header {
+  z-index: 100;
+}
+
+.hero {
+  z-index: 2;
+  background: transparent;
+}
+
+.hero-grid,
+.section > .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* El isotipo acompaña mejor la escala del wordmark original. */
+.logo-icon {
+  width: 36px;
+  height: 36px;
+}
+
+/* Las imágenes de proyectos conservan sus fuentes y recuperan color al hover. */
+.work-card-image {
+  filter: grayscale(1);
+  transition: filter .75s cubic-bezier(.22,.7,.18,1), transform .75s cubic-bezier(.22,.7,.18,1);
+}
+
+.work-card:hover .work-card-image,
+.work-card:focus-within .work-card-image {
+  filter: grayscale(0);
+}
+
+.work-card-image img {
+  filter: grayscale(1);
+  transition: filter .75s cubic-bezier(.22,.7,.18,1);
+}
+
+.work-card:hover .work-card-image img,
+.work-card:focus-within .work-card-image img {
+  filter: grayscale(0);
+}
+
+@media (max-width: 780px) {
+  .journey-scene canvas {
+    opacity: .25;
+  }
+
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-scene {
+    display: none;
+  }
+
+  .work-card-image,
+  .work-card-image img {
+    transition: none;
+  }
+}
