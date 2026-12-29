@@ -520,114 +520,108 @@
 })();
 
 
-/* TAGBACK — ribbons 3D proyectadas; el progreso depende del scroll. */
+/* TAGBACK — cintas 3D reales mediante WebGL. Escena decorativa, independiente del sitio. */
 (() => {
+  'use strict';
   const canvas = document.getElementById('journey-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mobileQuery = window.matchMedia('(max-width: 700px)');
-  let w = 1, h = 1, dpr = 1, progress = 0, raf = 0;
-  const ribbons = [
-    { x: -.34, z: -110, width: 54, phase: .2, twist: 1.0, opacity: .48 },
-    { x: .30, z: 40, width: 78, phase: 2.1, twist: 1.22, opacity: .68 },
-    { x: .57, z: -210, width: 44, phase: 4.0, twist: .82, opacity: .34 }
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+  if (!gl) { canvas.hidden = true; return; }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = matchMedia('(max-width: 700px)');
+  const vertex = `
+    attribute vec3 a_position;
+    attribute vec3 a_color;
+    varying vec3 v_color;
+    void main(){ gl_Position=vec4(a_position,1.0); v_color=a_color; }
+  `;
+  const fragment = `
+    precision mediump float;
+    varying vec3 v_color;
+    void main(){ gl_FragColor=vec4(v_color,0.88); }
+  `;
+  function shader(type, source){ const s=gl.createShader(type); gl.shaderSource(s,source); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){ gl.deleteShader(s); return null; } return s; }
+  const vs=shader(gl.VERTEX_SHADER,vertex), fs=shader(gl.FRAGMENT_SHADER,fragment);
+  if(!vs||!fs){ canvas.hidden=true; return; }
+  const program=gl.createProgram(); gl.attachShader(program,vs); gl.attachShader(program,fs); gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){ canvas.hidden=true; return; }
+  gl.useProgram(program);
+  const pLoc=gl.getAttribLocation(program,'a_position'), cLoc=gl.getAttribLocation(program,'a_color');
+  const pBuffer=gl.createBuffer(), cBuffer=gl.createBuffer();
+  const ribbons=[
+    { phase:0.35, amp:1.12, width:0.43, twist:1.05, depth:0.0, tone:0.77 },
+    { phase:2.55, amp:1.48, width:0.31, twist:1.32, depth:-0.8, tone:0.58 },
+    { phase:4.35, amp:0.82, width:0.52, twist:0.88, depth:0.65, tone:0.68 }
   ];
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, mobileQuery.matches ? 1.25 : 1.6);
-    w = Math.max(1, window.innerWidth); h = Math.max(1, window.innerHeight);
-    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
-    canvas.style.width = w+'px'; canvas.style.height = h+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    render();
+  let width=1,height=1,dpr=1,scroll=window.scrollY||0,docHeight=1,raf=0,last=0,visible=true;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function resize(){
+    width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,mobile.matches?1.15:1.6);
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    canvas.style.width=width+'px';canvas.style.height=height+'px';gl.viewport(0,0,canvas.width,canvas.height);
+    docHeight=Math.max(document.documentElement.scrollHeight,height); schedule();
   }
-
-  function point(r, t, side) {
-    const travel = progress * Math.PI * 2.35;
-    const angle = t * Math.PI * 2.15 * r.twist + r.phase + travel;
-    const y = (t - .5) * h * 1.62;
-    const widthScale = (mobileQuery.matches ? .72 : 1);
-    const half = r.width * widthScale * (.76 + .24*Math.cos(t*Math.PI*2));
-    const bend = Math.sin(t*Math.PI*2.0 + r.phase + travel*.72) * w * .105;
-    const centerX = r.x*w + bend + Math.sin(angle*.5)*w*.045;
-    const x = centerX + Math.cos(angle)*half*side;
-    const z = r.z + Math.sin(angle)*half*1.05 + Math.cos(t*Math.PI*2+travel)*90;
-    return {x,y,z,light:Math.cos(angle)};
+  function project(x,y,z){
+    const camera=7.2, focal=2.55, scale=focal/(camera-z);
+    return [x*scale/(width/height), y*scale, clamp((z+2.0)/5.0,0,1)];
   }
-
-  function project(p) {
-    const focal = Math.max(w,h)*1.18;
-    const depth = focal / (focal + p.z + 520);
-    return { x: w*.5 + p.x*depth, y: h*.5 + p.y*depth, z:p.z, depth, light:p.light };
-  }
-
-  function renderRibbon(r) {
-    const rows = mobileQuery.matches ? 34 : 52;
-    const cols = 12;
-    const cells = [];
-    for (let i=0;i<rows;i++) {
-      const t0=i/rows, t1=(i+1)/rows;
-      for(let j=0;j<cols;j++) {
-        const s0=-1+2*j/cols, s1=-1+2*(j+1)/cols;
-        const a=project(point(r,t0,s0)), b=project(point(r,t0,s1));
-        const c=project(point(r,t1,s1)), d=project(point(r,t1,s0));
-        cells.push({p:[a,b,c,d], z:(a.z+b.z+c.z+d.z)/4, light:(a.light+b.light+c.light+d.light)/4});
+  function makeRibbon(r, now, positions, colors){
+    const count=mobile.matches?74:112, across=12;
+    const start=scroll/Math.max(1,docHeight);
+    const drift=reduced?0:now*0.000025;
+    const total=docHeight/height;
+    const tBase=start*total;
+    const rows=[];
+    for(let i=0;i<=count;i++){
+      const local=i/count, pageT=tBase+(local-.5)*Math.min(1.65,Math.max(1.05,total>1?1.65:1.05));
+      const phase=pageT*Math.PI*2.15+r.phase+drift;
+      const y=((pageT*docHeight-scroll-height*.5)/height)*5.2;
+      const x=Math.sin(phase*.72)*r.amp + Math.sin(phase*.31+r.phase)*.34;
+      const z=Math.cos(phase*1.08)*1.28+r.depth;
+      const tangent=Math.cos(phase*.72)*.72;
+      const twist=phase*r.twist+Math.sin(phase*.48)*.52;
+      const row=[];
+      for(let j=0;j<=across;j++){
+        const s=j/across*2-1, half=r.width*(.84+.16*Math.sin(phase*1.7));
+        const wx=Math.cos(twist)*half*s;
+        const wz=Math.sin(twist)*half*s;
+        const px=x+wx, py=y+Math.sin(twist*1.25)*s*.13, pz=z+wz;
+        const clip=project(px,py,pz); row.push(clip);
+      }
+      rows.push({row,phase,z});
+    }
+    for(let i=0;i<count;i++){
+      const a=rows[i],b=rows[i+1];
+      for(let j=0;j<across;j++){
+        const v=[a.row[j],a.row[j+1],b.row[j+1],a.row[j],b.row[j+1],b.row[j]];
+        for(let k=0;k<6;k++){
+          const q=v[k], edge=(j/across), sideLight=.5+.5*Math.cos((edge-.5)*Math.PI*2);
+          const wave=.5+.5*Math.sin(a.phase*1.4+edge*5.4);
+          const light=clamp(.34+sideLight*.34+wave*.15+(q[2]*.12),.22,.9);
+          const base=r.tone*light;
+          positions.push(q[0],q[1],q[2]*.72-.35);
+          colors.push(base*.99,base*.96,base*.90);
+        }
       }
     }
-    cells.sort((a,b)=>a.z-b.z);
-    for(const cell of cells) {
-      const p=cell.p;
-      const shade=clamp(.5+cell.light*.34, .12, .9);
-      const alpha=r.opacity*(.48+shade*.52);
-      const tone=Math.round(142+shade*62);
-      ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
-      for(let k=1;k<4;k++) ctx.lineTo(p[k].x,p[k].y);
-      ctx.closePath();
-      ctx.fillStyle=`rgba(${tone},${tone-5},${tone-14},${alpha*.33})`;
-      ctx.fill();
-      ctx.strokeStyle=`rgba(255,255,255,${alpha*.24})`;
-      ctx.lineWidth=.65; ctx.stroke();
-    }
-    // Edge highlights make the folded membrane read as a solid, curved surface.
-    for (const side of [-1,1]) {
-      ctx.beginPath();
-      for(let i=0;i<=rows;i++) {
-        const p=project(point(r,i/rows,side));
-        if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
-      }
-      ctx.strokeStyle='rgba(255,255,255,.34)'; ctx.lineWidth=1.05; ctx.stroke();
-    }
   }
-
-  function render() {
-    raf=0; ctx.clearRect(0,0,w,h);
-    // Back-to-front layers create parallax and visible depth.
-    ribbons.slice().sort((a,b)=>a.z-b.z).forEach(renderRibbon);
+  function render(time){
+    raf=0;if(!visible||document.hidden)return;
+    const positions=[],colors=[];
+    ribbons.forEach(r=>makeRibbon(r,time,positions,colors));
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindBuffer(gl.ARRAY_BUFFER,pBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(positions),gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(pLoc);gl.vertexAttribPointer(pLoc,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,cBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(colors),gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(cLoc);gl.vertexAttribPointer(cLoc,3,gl.FLOAT,false,0,0);
+    gl.drawArrays(gl.TRIANGLES,0,positions.length/3);
   }
-  function schedule(){ if(!raf) raf=requestAnimationFrame(render); }
-  function onScroll(){
-    const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-    progress=clamp(window.scrollY/max,0,1);
-    schedule();
-  }
-  window.addEventListener('scroll',onScroll,{passive:true});
-  window.addEventListener('resize',resize,{passive:true});
-  mobileQuery.addEventListener?.('change',resize);
-  resize(); onScroll();
-
-  // Progressive reveals; original project markup and interaction remain intact.
-  if ('IntersectionObserver' in window && !reduced) {
-    const selector='.services-intro,.section-head,.service-card,.solution-card,.benefit-item,.work-card,.process-item,.plan-card,.faq-item,.contact-grid';
-    const targets=document.querySelectorAll(selector);
-    const observer=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){ entry.target.classList.add('is-in-view'); observer.unobserve(entry.target); }
-      });
-    },{threshold:.12,rootMargin:'0px 0px -4% 0px'});
-    targets.forEach((el,index)=>{ el.classList.add('journey-reveal'); el.style.setProperty('--reveal-delay',`${(index%3)*75}ms`); observer.observe(el); });
-  }
+  function schedule(){if(!raf)raf=requestAnimationFrame(render);}
+  function onScroll(){scroll=window.scrollY||0;docHeight=Math.max(document.documentElement.scrollHeight,height);schedule();}
+  window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',resize,{passive:true});
+  mobile.addEventListener?.('change',resize);
+  document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)schedule();});
+  if(!reduced){const animate=()=>{schedule();setTimeout(animate,50);};animate();}
+  resize();onScroll();
 })();
